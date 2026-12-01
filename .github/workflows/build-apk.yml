@@ -1,5 +1,20 @@
-... existing code ...
-- name: Setup Java
+name: Build Terra APK
+​on:
+workflow_dispatch:
+push:
+branches:
+- main
+​jobs:
+build:
+runs-on: ubuntu-latest
+​steps:
+- name: Checkout repository
+uses: actions/checkout@v4
+​- name: Setup Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+​- name: Setup Java
 uses: actions/setup-java@v4
 with:
 distribution: 'temurin'
