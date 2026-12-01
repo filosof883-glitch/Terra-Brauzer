@@ -1,15 +1,14 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#050505">
+    <meta name="theme-color" content="#090b10">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Terra">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Terra Browser</title>
+    <title>Terra</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,32 +20,122 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'SF Pro Display', 'sans-serif'],
                         script: ['Caveat', 'cursive'],
                     },
                     colors: {
-                        terra: {
-                            bg: '#050505',
-                            surface: '#1C1C1E',
-                            surfaceHover: '#2C2C2E',
-                            accent: '#F02D16',
-                            accentHover: '#D6240F',
-                            muted: '#8E8E93'
+                        ios: {
+                            bg: '#080a0f',
+                            glass: 'rgba(255, 255, 255, 0.08)',
+                            glassStrong: 'rgba(30, 34, 45, 0.72)',
+                            glassHover: 'rgba(255, 255, 255, 0.14)',
+                            border: 'rgba(255, 255, 255, 0.18)',
+                            accent: '#ff3b30',
+                            accentSoft: 'rgba(255, 59, 48, 0.22)',
+                            muted: 'rgba(235, 235, 245, 0.62)'
                         }
                     }
                 }
             }
         };
     </script>
+
     <style>
-        body {
-            background-color: #050505;
-            color: #FFFFFF;
+        html, body {
+            background-color: #080a0f;
+            color: #ffffff;
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
             overflow: hidden;
-            user-select: none;
             -webkit-tap-highlight-color: transparent;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+        }
+
+        .ios-wallpaper {
+            background:
+                radial-gradient(circle at 15% 12%, rgba(255, 69, 58, 0.24), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(10, 132, 255, 0.22), transparent 45%),
+                radial-gradient(circle at 50% 88%, rgba(191, 90, 242, 0.18), transparent 48%),
+                linear-gradient(180deg, #0b0e16 0%, #07090e 100%);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.075);
+            backdrop-filter: blur(26px) saturate(180%);
+            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+                0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .glass-convex {
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(26px) saturate(185%);
+            -webkit-backdrop-filter: blur(26px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.35),
+                0 14px 34px rgba(0, 0, 0, 0.42);
+        }
+
+        .glass-convex-red {
+            background: linear-gradient(145deg, rgba(255, 69, 58, 0.78), rgba(255, 159, 10, 0.32));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.42),
+                inset 0 -4px 10px rgba(120, 10, 0, 0.45),
+                0 8px 20px rgba(255, 59, 48, 0.28);
+        }
+
+        .glass-concave {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.36), rgba(255, 255, 255, 0.03));
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow:
+                inset 0 4px 14px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-dent {
+            background: rgba(0, 0, 0, 0.34);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow:
+                inset 0 3px 10px rgba(0, 0, 0, 0.6),
+                0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-dock {
+            background: rgba(22, 25, 34, 0.74);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow:
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+                0 18px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px) saturate(165%);
+            -webkit-backdrop-filter: blur(20px) saturate(165%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .glass-sheet {
+            background: rgba(18, 21, 30, 0.88);
+            backdrop-filter: blur(34px) saturate(190%);
+            -webkit-backdrop-filter: blur(34px) saturate(190%);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 -20px 50px rgba(0, 0, 0, 0.65);
         }
 
         .no-scrollbar::-webkit-scrollbar {
@@ -57,1428 +146,97 @@
             scrollbar-width: none;
         }
 
-        .glass-dock {
-            background: rgba(28, 28, 30, 0.9);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(100%); opacity: 0; }
+        @keyframes sheetUp {
+            from { transform: translateY(100%); opacity: 0.4; }
             to { transform: translateY(0); opacity: 1; }
         }
-        .animate-slide-up {
-            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .animate-sheet-up {
+            animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        @keyframes loadingBar {
+        @keyframes progressSweep {
             0% { width: 0%; opacity: 1; }
-            55% { width: 75%; opacity: 1; }
+            65% { width: 78%; opacity: 1; }
             100% { width: 100%; opacity: 0; }
         }
-        .loading-active {
-            animation: loadingBar 0.75s ease-out forwards;
+        .progress-run {
+            animation: progressSweep 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
 
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); opacity: 0.92; }
-            50% { transform: scale(1.05); opacity: 1; }
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-4px) scale(1.03); }
         }
-        .splash-logo {
-            animation: pulseGlow 1.4s infinite ease-in-out;
+        .splash-emblem {
+            animation: gentleFloat 1.5s ease-in-out infinite;
         }
     </style>
 </head>
-<body class="h-screen w-screen flex flex-col justify-between bg-terra-bg text-white relative">
+<body class="ios-wallpaper flex flex-col justify-between relative select-none">
 
-    <!-- ЭКРАН ЗАГРУЗКИ (SPLASH SCREEN) -->
-    <div id="splash-screen" class="fixed inset-0 z-[100] bg-[#050505] flex flex-col items-center justify-center transition-opacity duration-400">
-        <div class="w-24 h-24 rounded-[28px] bg-gradient-to-br from-terra-accent to-[#991506] flex items-center justify-center shadow-2xl shadow-terra-accent/40 mb-5 splash-logo">
-            <span class="font-script text-5xl font-bold text-white transform -rotate-3">Terra</span>
+    <!-- ЭКРАН ЗАГРУЗКИ -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] ios-wallpaper flex flex-col items-center justify-center transition-opacity duration-300">
+        <div class="w-24 h-24 rounded-[28px] glass-panel flex items-center justify-center mb-4 splash-emblem" style="background: linear-gradient(145deg, rgba(255,59,48,0.45), rgba(255,255,255,0.08));">
+            <span class="font-script text-5xl font-bold text-white drop-shadow">Terra</span>
         </div>
-        <div class="text-xs tracking-[0.25em] uppercase text-terra-muted font-semibold">Mobile Browser App</div>
-        <div class="w-32 h-1 bg-terra-surface rounded-full overflow-hidden mt-6">
-            <div class="h-full bg-terra-accent rounded-full animate-[loadingBar_0.9s_ease-in-out_forwards]"></div>
+        <div class="text-[11px] uppercase tracking-[0.28em] text-ios-muted font-semibold">Terra Glass Edition</div>
+        <div class="w-32 h-1 rounded-full bg-white/10 overflow-hidden mt-5">
+            <div class="h-full bg-gradient-to-r from-[#ff3b30] to-[#ff9f0a] rounded-full progress-run"></div>
         </div>
     </div>
 
-    <!-- ИНДИКАТОР ЗАГРУЗКИ СВЕРХУ -->
-    <div id="loading-bar" class="fixed top-0 left-0 h-1 bg-terra-accent z-50 w-0 pointer-events-none"></div>
+    <!-- ПОЛОСА ПРОГРЕССА -->
+    <div id="loading-bar" class="fixed top-0 left-0 h-[2.5px] bg-gradient-to-r from-[#ff3b30] via-[#ff6961] to-[#ff9f0a] z-50 w-0 pointer-events-none"></div>
 
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-    <header id="top-header" class="flex items-center justify-between px-4 pt-3 pb-2 z-20 shrink-0">
-        <button type="button" onclick="toggleModal('menu-modal')" class="w-11 h-11 rounded-full bg-terra-surface hover:bg-terra-surfaceHover active:scale-95 transition flex items-center justify-center text-white shadow-md" aria-label="Меню">
+    <!-- ВЕРХНЯЯ СТЕКЛЯННАЯ ПАНЕЛЬ -->
+    <header id="top-header" class="flex items-center justify-between px-4 pt-3 pb-2 z-20 shrink-0" style="padding-top: max(12px, env(safe-area-inset-top));">
+        <button type="button" onclick="toggleModal('menu-modal')" class="w-11 h-11 rounded-full glass-pill hover:bg-ios-glassHover active:scale-95 transition flex items-center justify-center text-white" aria-label="Меню">
             <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
 
-        <div onclick="goHome()" class="cursor-pointer flex items-center gap-1.5 group">
-            <span class="font-script text-4xl font-bold tracking-wider text-white group-hover:text-terra-accent transition transform -rotate-2">Terra</span>
-            <span id="incognito-badge" class="hidden text-[10px] uppercase font-bold tracking-wider bg-terra-surface text-terra-accent px-2 py-0.5 rounded-full border border-terra-accent/30">Инкогнито</span>
+        <div onclick="goHome()" class="cursor-pointer flex items-center gap-2 group px-3 py-1 rounded-full">
+            <span class="font-script text-[38px] leading-none font-bold tracking-wide text-white group-hover:text-[#ff6961] transition">Terra</span>
+            <span id="incognito-badge" class="hidden text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-[#ff6961] border border-white/15">Инкогнито</span>
         </div>
 
-        <button type="button" onclick="toggleBookmarkCurrent()" id="top-action-btn" class="w-11 h-11 rounded-full bg-terra-accent hover:bg-terra-accentHover active:scale-95 transition flex items-center justify-center text-white shadow-lg shadow-terra-accent/30" aria-label="В избранное или AI">
-            <i id="top-action-icon" data-lucide="sparkles" class="w-5 h-5"></i>
+        <button type="button" onclick="toggleModal('ai-modal')" class="w-11 h-11 rounded-full active:scale-95 transition flex items-center justify-center text-white border border-white/25" style="background: linear-gradient(145deg, rgba(255,59,48,0.72), rgba(255,105,97,0.38)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 24px rgba(255,59,48,0.28);" aria-label="Terra AI">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
         </button>
     </header>
 
-    <!-- ОСНОВНОЙ ЭКРАН -->
-    <main id="viewport" class="flex-1 overflow-y-auto no-scrollbar relative px-4 pb-36">
-
-        <!-- СТАРТОВАЯ СТРАНИЦА -->
-        <div id="home-view" class="max-w-xl mx-auto pt-2 space-y-6">
-            <div class="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#2C2520] via-[#1C1C1E] to-[#121214] p-5 border border-white/10 shadow-xl">
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <main id="viewport" class="flex-1 overflow-y-auto no-scrollbar relative px-4 pb-40">
+        <!-- ГЛАВНЫЙ ЭКРАН -->
+        <div id="home-view" class="max-w-xl mx-auto pt-2 space-y-5">
+            <div class="rounded-[30px] glass-panel p-5 relative overflow-hidden">
                 <div class="flex justify-between items-start gap-3">
                     <div>
-                        <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-terra-accent bg-terra-accent/15 px-2.5 py-1 rounded-full mb-2">Terra Главная</span>
-                        <h1 class="text-2xl font-bold leading-tight text-white">ИССЛЕДУЙТЕ СЕТЬ<br><span class="text-terra-muted font-normal text-lg">Быстро. Приватно. Стильно.</span></h1>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/90 bg-white/10 border border-white/15 px-3 py-1 rounded-full mb-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#30d158]"></span> Terra Glass
+                        </span>
+                        <h1 class="text-2xl font-bold leading-snug text-white tracking-tight">
+                            ПРОСТРАНСТВО ПОИСКА И AI<br>
+                            <span class="text-ios-muted font-normal text-base">Всё открывается внутри Terra</span>
+                        </h1>
                     </div>
-                    <div class="text-right bg-black/30 backdrop-blur-md px-3 py-2 rounded-2xl border border-white/5 shrink-0">
-                        <div class="text-xl font-bold text-white flex items-center justify-end gap-1">
-                            <i data-lucide="cloud-snow" class="w-5 h-5 text-terra-accent"></i> -6°
+
+                    <div class="text-right glass-pill px-3.5 py-2.5 rounded-2xl shrink-0">
+                        <div class="text-lg font-bold text-white flex items-center justify-end gap-1">
+                            <i data-lucide="cloud-snow" class="w-4 h-4 text-[#64d2ff]"></i> -6°
                         </div>
-                        <div class="text-[11px] text-terra-muted">Минск • Ясно</div>
+                        <div class="text-[11px] text-ios-muted">Минск • Ясно</div>
                     </div>
                 </div>
 
-                <div class="mt-6 flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-6 h-1.5 rounded-full bg-white"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-white/30"></span>
+                <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+                    <div class="text-xs text-ios-muted truncate">
+                        Рецепты, меню, поиск и быстрые переходы
                     </div>
-                    <button type="button" onclick="openSmartSummary()" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium backdrop-blur-md transition flex items-center gap-1.5">
-                        <i data-lucide="zap" class="w-3.5 h-3.5 text-terra-accent"></i> Сводка дня
+                    <button type="button" onclick="openMenuHelper()" class="px-3.5 py-1.5 rounded-full glass-pill hover:bg-ios-glassHover text-xs font-semibold text-white transition flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="chef-hat" class="w-3.5 h-3.5 text-[#ff6961]"></i> Составить меню
                     </button>
                 </div>
             </div>
 
-            <!-- Быстрый доступ -->
             <div>
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-lg font-bold text-white">Быстрый доступ</h2>
-                    <button type="button" onclick="toggleModal('bookmarks-modal')" class="text-xs text-terra-muted hover:text-white flex items-center gap-1 transition">
-                        Все закладки <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-                <div id="quick-pills" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
-            </div>
-
-            <!-- Рекомендуемое -->
-            <div>
-                <h2 class="text-lg font-bold text-white mb-3">Рекомендуемое</h2>
-                <div class="space-y-3">
-                    <div onclick="navigateTo('https://terrapizza.by', 'Terra Pizza')" class="bg-terra-surface/70 hover:bg-terra-surface active:scale-[0.99] transition p-3 rounded-[24px] flex items-center gap-3.5 cursor-pointer border border-white/5">
-                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-terra-accent to-orange-500 flex flex-col items-center justify-center shrink-0 relative">
-                            <span class="absolute top-1.5 left-1.5 bg-emerald-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">TOP</span>
-                            <span class="font-script text-2xl font-bold text-white">Terra</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-semibold text-white text-sm truncate">Terra Pizza — Доставка и меню</h3>
-                                <span class="text-[11px] text-terra-muted shrink-0">terrapizza.by</span>
-                            </div>
-                            <p class="text-xs text-terra-muted line-clamp-2 mt-1">Осеннее меню, пицца на тонком тесте, паста, закуски и подбор блюд через Terra AI.</p>
-                            <div class="flex items-center gap-1 mt-1.5 text-[11px] text-orange-400">
-                                <i data-lucide="flame" class="w-3 h-3"></i> Фирменный портал
-                            </div>
-                        </div>
-                    </div>
-
-                    <div onclick="navigateTo('https://ru.wikipedia.org', 'Википедия')" class="bg-terra-surface/70 hover:bg-terra-surface active:scale-[0.99] transition p-3 rounded-[24px] flex items-center gap-3.5 cursor-pointer border border-white/5">
-                        <div class="w-20 h-20 rounded-2xl bg-[#262629] flex items-center justify-center shrink-0 relative">
-                            <span class="absolute top-1.5 left-1.5 bg-blue-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">INFO</span>
-                            <i data-lucide="book-open" class="w-8 h-8 text-white"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-semibold text-white text-sm truncate">Википедия — Свободная энциклопедия</h3>
-                                <span class="text-[11px] text-terra-muted shrink-0">wikipedia.org</span>
-                            </div>
-                            <p class="text-xs text-terra-muted line-clamp-2 mt-1">Статьи на русском языке: наука, история, технологии, искусство и справочная информация.</p>
-                            <div class="flex items-center gap-1 mt-1.5 text-[11px] text-terra-muted">
-                                <i data-lucide="globe" class="w-3 h-3"></i> Открытая база знаний
-                            </div>
-                        </div>
-                    </div>
-
-                    <div onclick="toggleModal('ai-modal')" class="bg-terra-surface/70 hover:bg-terra-surface active:scale-[0.99] transition p-3 rounded-[24px] flex items-center gap-3.5 cursor-pointer border border-terra-accent/20">
-                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#2C1614] to-terra-surface flex items-center justify-center shrink-0 relative border border-terra-accent/30">
-                            <span class="absolute top-1.5 left-1.5 bg-terra-accent text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">AI</span>
-                            <i data-lucide="bot" class="w-8 h-8 text-terra-accent"></i>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-semibold text-white text-sm truncate">Terra AI Ассистент</h3>
-                                <span class="text-[11px] text-terra-accent shrink-0">Встроено</span>
-                            </div>
-                            <p class="text-xs text-terra-muted line-clamp-2 mt-1">Генерирует рецепты с граммовками, составляет меню, советует блюда Terra Pizza и свободно общается.</p>
-                            <div class="flex items-center gap-1 mt-1.5 text-[11px] text-terra-accent">
-                                <i data-lucide="sparkles" class="w-3 h-3"></i> Открыть чат с Terra AI
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ОКНО ПОИСКА -->
-        <div id="web-view" class="hidden fixed inset-x-0 top-[60px] bottom-[132px] bg-terra-bg rounded-t-[28px] overflow-hidden shadow-2xl z-10 flex flex-col">
-            <div class="bg-terra-surface text-white px-4 py-2 text-xs flex items-center justify-between border-b border-white/10">
-                <div class="flex items-center gap-2 truncate">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                    <span class="truncate text-terra-muted">Terra Search • Защищенный поиск</span>
-                </div>
-                <button type="button" onclick="goHome()" class="text-terra-accent font-medium shrink-0 ml-2 hover:underline">
-                    На главную
-                </button>
-            </div>
-
-            <div class="relative flex-1 w-full h-full bg-terra-bg overflow-y-auto no-scrollbar p-4 sm:p-6">
-                <div class="max-w-xl mx-auto space-y-4 pb-10">
-                    <div class="flex items-center justify-between bg-terra-surface px-4 py-2.5 rounded-2xl border border-white/10">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="search" class="w-4 h-4 text-terra-accent shrink-0"></i>
-                            <span id="search-query-display" class="text-sm font-semibold truncate">Поиск</span>
-                        </div>
-                        <span id="search-engine-badge" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-terra-accent/20 text-terra-accent shrink-0">GOOGLE</span>
-                    </div>
-
-                    <div class="bg-gradient-to-br from-[#261816] to-terra-surface p-4 rounded-3xl border border-terra-accent/30 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-1.5 text-xs font-bold text-terra-accent">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Быстрый ответ Terra AI
-                            </div>
-                            <span class="text-[10px] text-terra-muted">Готово</span>
-                        </div>
-                        <div id="search-ai-text" class="text-xs sm:text-sm text-white/90 leading-relaxed"></div>
-                    </div>
-
-                    <div id="search-links-container" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- НИЖНЯЯ НАВИГАЦИЯ И АДРЕСНАЯ СТРОКА -->
-    <footer class="fixed bottom-0 inset-x-0 z-30 px-3 pb-3 pt-2 bg-gradient-to-t from-black via-black/95 to-transparent flex flex-col items-center gap-2.5">
-        <div class="glass-dock rounded-full p-1.5 flex items-center gap-1.5 shadow-2xl">
-            <button type="button" onclick="focusUrlInput()" class="bg-terra-accent hover:bg-terra-accentHover active:scale-95 transition text-white px-5 py-2.5 rounded-full flex items-center gap-2 font-semibold text-sm shadow-lg shadow-terra-accent/25">
-                <i data-lucide="search" class="w-4 h-4"></i>
-                <span>Поиск</span>
-            </button>
-
-            <button type="button" onclick="reloadOrForward()" class="w-10 h-10 rounded-full bg-terra-surface hover:bg-terra-surfaceHover active:scale-95 transition flex items-center justify-center text-white" title="Обновить">
-                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
-            </button>
-
-            <button type="button" onclick="toggleModal('bookmarks-modal')" class="w-10 h-10 rounded-full bg-terra-surface hover:bg-terra-surfaceHover active:scale-95 transition flex items-center justify-center text-white" title="Закладки">
-                <i data-lucide="star" class="w-4 h-4"></i>
-            </button>
-
-            <button type="button" onclick="toggleModal('downloads-modal')" class="w-10 h-10 rounded-full bg-terra-surface hover:bg-terra-surfaceHover active:scale-95 transition flex items-center justify-center text-white relative" title="Загрузки">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span id="download-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-terra-accent"></span>
-            </button>
-        </div>
-
-        <div class="w-full max-w-xl bg-terra-surface rounded-full px-3.5 py-2 flex items-center gap-2.5 border border-white/10 shadow-lg">
-            <button type="button" onclick="goBack()" id="btn-back" class="w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 transition flex items-center justify-center text-white shrink-0 disabled:opacity-30" title="Назад">
-                <i data-lucide="arrow-left" class="w-5 h-5"></i>
-            </button>
-
-            <form onsubmit="handleUrlSubmit(event)" class="flex-1 flex items-center min-w-0">
-                <i id="lock-icon" data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400 mr-2 shrink-0 hidden"></i>
-                <input
-                    type="text"
-                    id="url-input"
-                    placeholder="Введите адрес сайта или запрос..."
-                    autocomplete="off"
-                    class="w-full bg-transparent text-center focus:text-left text-sm font-medium text-white placeholder-terra-muted focus:outline-none truncate"
-                >
-            </form>
-
-            <button type="button" id="clear-url-btn" onclick="clearUrlInput()" class="hidden w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-terra-muted">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-
-            <button type="button" onclick="toggleModal('page-options-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 transition flex items-center justify-center text-white shrink-0" title="Действия">
-                <i data-lucide="more-vertical" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <div class="w-full max-w-xl flex items-center justify-around pt-1 pb-0.5 text-white">
-            <button type="button" onclick="goHome()" class="p-2 rounded-xl hover:bg-white/10 active:scale-90 transition" title="Домой">
-                <i data-lucide="home" class="w-5 h-5"></i>
-            </button>
-
-            <button type="button" onclick="toggleModal('ai-modal')" class="p-2 rounded-xl hover:bg-white/10 active:scale-90 transition" title="Terra AI">
-                <div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center">
-                    <div class="w-2.5 h-2.5 rounded-full bg-terra-accent"></div>
-                </div>
-            </button>
-
-            <button type="button" onclick="toggleModal('tabs-modal')" class="p-2 rounded-xl hover:bg-white/10 active:scale-90 transition" title="Вкладки">
-                <div class="w-6 h-6 rounded-md border-2 border-white flex items-center justify-center text-[11px] font-bold" id="tab-count-badge">
-                    1
-                </div>
-            </button>
-        </div>
-    </footer>
-
-    <!-- МОДАЛЬНЫЕ ОКНА -->
-    <!-- 1. ВКЛАДКИ -->
-    <div id="tabs-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 max-h-[85vh] flex flex-col border-t border-white/10 animate-slide-up">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <h3 class="text-lg font-bold">Открытые вкладки</h3>
-                    <span id="modal-tab-count" class="bg-terra-surface text-xs px-2.5 py-0.5 rounded-full text-terra-muted">1</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="toggleIncognito()" class="px-3 py-1.5 rounded-full bg-terra-surface text-xs font-medium flex items-center gap-1.5 hover:bg-terra-surfaceHover transition">
-                        <i data-lucide="glasses" class="w-3.5 h-3.5"></i> Инкогнито
-                    </button>
-                    <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-terra-surface flex items-center justify-center">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-            <div id="tabs-grid" class="grid grid-cols-2 gap-3 overflow-y-auto no-scrollbar pb-4 flex-1"></div>
-            <div class="pt-3 border-t border-white/10 flex gap-3">
-                <button type="button" onclick="createNewTab()" class="flex-1 py-3.5 rounded-full bg-terra-accent hover:bg-terra-accentHover text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-terra-accent/25 transition">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Новая вкладка
-                </button>
-                <button type="button" onclick="closeAllTabs()" class="px-4 py-3.5 rounded-full bg-terra-surface hover:bg-terra-surfaceHover text-terra-muted hover:text-white text-sm font-medium transition">
-                    Закрыть все
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. ЗАКЛАДКИ -->
-    <div id="bookmarks-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 max-h-[80vh] flex flex-col border-t border-white/10 animate-slide-up">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i data-lucide="star" class="w-5 h-5 text-terra-accent"></i> Избранное
-                </h3>
-                <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-terra-surface flex items-center justify-center">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <button type="button" onclick="addCurrentToBookmarks()" class="w-full mb-4 py-3 px-4 rounded-2xl bg-terra-surface hover:bg-terra-surfaceHover flex items-center justify-between text-sm transition border border-white/5">
-                <span class="flex items-center gap-2.5 font-medium">
-                    <i data-lucide="bookmark-plus" class="w-4 h-4 text-terra-accent"></i> Добавить текущую страницу
-                </span>
-                <span class="text-xs text-terra-muted">+ Сохранить</span>
-            </button>
-            <div id="bookmarks-list" class="space-y-2.5 overflow-y-auto no-scrollbar pb-4"></div>
-        </div>
-    </div>
-
-    <!-- 3. ИСТОРИЯ -->
-    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 max-h-[80vh] flex flex-col border-t border-white/10 animate-slide-up">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i data-lucide="clock" class="w-5 h-5 text-terra-accent"></i> История посещений
-                </h3>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="clearHistory()" class="text-xs text-terra-accent hover:underline px-2 py-1">Очистить</button>
-                    <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-terra-surface flex items-center justify-center">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-            <div id="history-list" class="space-y-2 overflow-y-auto no-scrollbar pb-4"></div>
-        </div>
-    </div>
-
-    <!-- 4. TERRA AI -->
-    <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 h-[84vh] flex flex-col border-t border-white/10 animate-slide-up">
-            <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-terra-accent flex items-center justify-center text-white">
-                        <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold leading-none">Terra AI</h3>
-                        <span id="ai-mode-badge" class="text-[11px] text-terra-muted">Рецепты, меню и умный помощник</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="clearAiChat()" class="px-2.5 py-1.5 rounded-full bg-terra-surface hover:bg-terra-surfaceHover text-[11px] text-terra-muted hover:text-white" title="Очистить чат">
-                        Очистить
-                    </button>
-                    <button type="button" onclick="toggleAiKeyBox()" class="w-8 h-8 rounded-full bg-terra-surface hover:bg-terra-surfaceHover flex items-center justify-center text-terra-muted hover:text-white" title="API ключ">
-                        <i data-lucide="key-round" class="w-4 h-4"></i>
-                    </button>
-                    <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-terra-surface flex items-center justify-center">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="ai-key-box" class="hidden mt-3 p-3 rounded-2xl bg-terra-surface border border-white/10 space-y-2 shrink-0">
-                <div class="text-[11px] text-terra-muted">Опциональный Gemini API ключ (без него работает полноценный встроенный помощник по рецептам, меню и диалогу):</div>
-                <div class="flex gap-2">
-                    <input type="password" id="gemini-key-input" placeholder="AIza..." class="flex-1 bg-black/40 text-white text-xs px-3 py-2 rounded-xl border border-white/10 focus:outline-none focus:border-terra-accent">
-                    <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-2 rounded-xl bg-terra-accent text-white text-xs font-semibold">Сохранить</button>
-                </div>
-            </div>
-
-            <div id="ai-chat-messages" class="flex-1 overflow-y-auto no-scrollbar py-4 space-y-3">
-                <div class="bg-terra-surface p-3.5 rounded-2xl rounded-tl-sm text-sm text-white/90 max-w-[90%]">
-                    Привет! Я <b>Terra AI</b>. Могу придумать рецепт с граммовками из ваших продуктов, составить меню (бизнес-ланч, ужин на двоих, банкет или сезонное меню) и просто пообщаться. О чём поговорим или что приготовим?
-                </div>
-            </div>
-
-            <div class="flex gap-2 overflow-x-auto no-scrollbar py-2 shrink-0">
-                <button type="button" onclick="sendQuickAiPrompt('Придумай рецепт с граммовками из курицы, томатов и сыра')" class="shrink-0 text-xs bg-terra-surface hover:bg-terra-surfaceHover px-3 py-1.5 rounded-full text-terra-muted hover:text-white transition">Рецепт из продуктов</button>
-                <button type="button" onclick="sendQuickAiPrompt('Составь сбалансированное меню на 5 дней (обеды)')" class="shrink-0 text-xs bg-terra-surface hover:bg-terra-surfaceHover px-3 py-1.5 rounded-full text-terra-muted hover:text-white transition">Меню на 5 дней</button>
-                <button type="button" onclick="sendQuickAiPrompt('Составь меню для романтического ужина на двоих')" class="shrink-0 text-xs bg-terra-surface hover:bg-terra-surfaceHover px-3 py-1.5 rounded-full text-terra-muted hover:text-white transition">Ужин на двоих</button>
-                <button type="button" onclick="sendQuickAiPrompt('Посоветуй блюдо в Terra Pizza: что-то острое и сытное')" class="shrink-0 text-xs bg-terra-surface hover:bg-terra-surfaceHover px-3 py-1.5 rounded-full text-terra-muted hover:text-white transition">Terra Pizza</button>
-            </div>
-
-            <form onsubmit="handleAiSubmit(event)" class="pt-2 flex items-center gap-2 shrink-0">
-                <input
-                    type="text"
-                    id="ai-input"
-                    placeholder="Напишите сообщение, продукты или задачу по меню..."
-                    autocomplete="off"
-                    class="flex-1 bg-terra-surface text-white placeholder-terra-muted text-sm px-4 py-3 rounded-full border border-white/10 focus:outline-none focus:border-terra-accent"
-                >
-                <button type="submit" class="w-11 h-11 rounded-full bg-terra-accent hover:bg-terra-accentHover active:scale-95 transition flex items-center justify-center text-white shrink-0 shadow-lg shadow-terra-accent/25">
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 5. МЕНЮ ПРИЛОЖЕНИЯ -->
-    <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 border-t border-white/10 animate-slide-up space-y-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="font-script text-3xl font-bold text-white">Terra</span>
-                    <span class="text-xs text-terra-accent bg-terra-accent/15 border border-terra-accent/30 px-2.5 py-0.5 rounded-full font-semibold">App v4.0</span>
-                </div>
-                <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-terra-surface flex items-center justify-center">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <button type="button" onclick="toggleSetting('adblock')" class="p-3.5 rounded-2xl bg-terra-surface flex items-center justify-between border border-emerald-500/30">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="shield" class="w-5 h-5 text-emerald-400"></i>
-                        <div class="text-left">
-                            <div class="text-xs font-semibold">Terra Shield</div>
-                            <div class="text-[10px] text-emerald-400" id="adblock-status">Включен (142)</div>
-                        </div>
-                    </div>
-                </button>
-
-                <button type="button" onclick="toggleIncognito(); closeAllModals();" class="p-3.5 rounded-2xl bg-terra-surface flex items-center justify-between border border-white/5">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="glasses" class="w-5 h-5 text-terra-accent"></i>
-                        <div class="text-left">
-                            <div class="text-xs font-semibold">Инкогнито</div>
-                            <div class="text-[10px] text-terra-muted" id="incognito-menu-status">Выключен</div>
-                        </div>
-                    </div>
-                </button>
-            </div>
-
-            <div class="bg-terra-surface p-3.5 rounded-2xl space-y-2.5">
-                <div class="text-xs font-semibold text-terra-muted">Поисковая система по умолчанию</div>
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="setSearchEngine('google')" data-engine="google" class="engine-btn py-2 rounded-xl text-xs font-medium bg-terra-accent text-white transition">Google</button>
-                    <button type="button" onclick="setSearchEngine('yandex')" data-engine="yandex" class="engine-btn py-2 rounded-xl text-xs font-medium bg-black/40 text-terra-muted hover:text-white transition">Яндекс</button>
-                    <button type="button" onclick="setSearchEngine('duckduckgo')" data-engine="duckduckgo" class="engine-btn py-2 rounded-xl text-xs font-medium bg-black/40 text-terra-muted hover:text-white transition">DuckDuckGo</button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-4 gap-2 pt-1">
-                <button type="button" onclick="toggleModal('history-modal')" class="py-3 rounded-2xl bg-terra-surface hover:bg-terra-surfaceHover flex flex-col items-center gap-1.5 text-[11px]">
-                    <i data-lucide="clock" class="w-4 h-4 text-white"></i> История
-                </button>
-                <button type="button" onclick="toggleModal('downloads-modal')" class="py-3 rounded-2xl bg-terra-surface hover:bg-terra-surfaceHover flex flex-col items-center gap-1.5 text-[11px]">
-                    <i data-lucide="download" class="w-4 h-4 text-white"></i> Файлы
-                </button>
-                <button type="button" onclick="copyCurrentUrl(); closeAllModals();" class="py-3 rounded-2xl bg-terra-surface hover:bg-terra-surfaceHover flex flex-col items-center gap-1.5 text-[11px]">
-                    <i data-lucide="copy" class="w-4 h-4 text-white"></i> Ссылка
-                </button>
-                <button type="button" onclick="toggleModal('ai-modal')" class="py-3 rounded-2xl bg-terra-surface hover:bg-terra-surfaceHover flex flex-col items-center gap-1.5 text-[11px]">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-terra-accent"></i> Terra AI
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 6. ЗАГРУЗКИ -->
-    <div id="downloads-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 max-h-[80vh] flex flex-col border-t border-white/10 animate-slide-up">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i data-lucide="download" class="w-5 h-5 text-terra-accent"></i> Загрузки приложения
-                </h3>
-                <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-terra-surface flex items-center justify-center">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <button type="button" onclick="saveCurrentPageOffline()" class="w-full mb-4 py-3 px-4 rounded-2xl bg-terra-surface hover:bg-terra-surfaceHover flex items-center justify-between text-sm transition border border-white/5">
-                <span class="flex items-center gap-2.5 font-medium">
-                    <i data-lucide="file-down" class="w-4 h-4 text-terra-accent"></i> Сохранить текущую страницу офлайн
-                </span>
-                <span class="text-xs text-terra-muted">HTML</span>
-            </button>
-            <div id="downloads-list" class="space-y-2.5 overflow-y-auto no-scrollbar pb-4"></div>
-        </div>
-    </div>
-
-    <!-- 7. ОПЦИИ СТРАНИЦЫ -->
-    <div id="page-options-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
-        <div class="bg-[#141416] rounded-t-[32px] p-5 border-t border-white/10 animate-slide-up space-y-2">
-            <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
-            <button type="button" onclick="reloadPage(); closeAllModals();" class="w-full p-3.5 rounded-2xl hover:bg-terra-surface flex items-center gap-3 text-sm transition">
-                <i data-lucide="rotate-cw" class="w-4 h-4 text-terra-accent"></i> Обновить страницу
-            </button>
-            <button type="button" onclick="addCurrentToBookmarks(); closeAllModals();" class="w-full p-3.5 rounded-2xl hover:bg-terra-surface flex items-center gap-3 text-sm transition">
-                <i data-lucide="star" class="w-4 h-4 text-terra-accent"></i> Добавить в закладки
-            </button>
-            <button type="button" onclick="copyCurrentUrl(); closeAllModals();" class="w-full p-3.5 rounded-2xl hover:bg-terra-surface flex items-center gap-3 text-sm transition">
-                <i data-lucide="copy" class="w-4 h-4 text-terra-accent"></i> Скопировать ссылку
-            </button>
-            <button type="button" onclick="createNewTab()" class="w-full p-3.5 rounded-2xl hover:bg-terra-surface flex items-center gap-3 text-sm transition">
-                <i data-lucide="plus-square" class="w-4 h-4 text-terra-accent"></i> Новая вкладка
-            </button>
-        </div>
-    </div>
-
-    <!-- TOAST -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-terra-surface text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl border border-white/10 opacity-0 pointer-events-none transition-opacity duration-300">
-        Уведомление
-    </div>
-
-    <script>
-        const state = {
-            tabs: [{ id: 1, title: 'Новая вкладка', url: '', history: [''], historyIndex: 0 }],
-            activeTabId: 1,
-            bookmarks: [
-                { title: 'Terra Pizza', url: 'https://terrapizza.by', icon: 'utensils', color: 'bg-terra-accent' },
-                { title: 'Википедия', url: 'https://ru.wikipedia.org', icon: 'book-open', color: 'bg-zinc-700' },
-                { title: 'YouTube', url: 'https://m.youtube.com', icon: 'play', color: 'bg-red-600' },
-                { title: 'Google', url: 'https://www.google.com', icon: 'search', color: 'bg-blue-600' },
-                { title: 'Погода', url: 'https://www.gismeteo.by', icon: 'cloud-sun', color: 'bg-sky-600' }
-            ],
-            history: [],
-            downloads: [
-                { name: 'Terra_Autumn_Menu_2026.pdf', size: '2.4 MB', time: 'Сегодня', type: 'file-text' },
-                { name: 'Terra_App_Welcome_Pack.zip', size: '14.8 MB', time: 'Вчера', type: 'archive' }
-            ],
-            incognito: false,
-            adblock: true,
-            blockedCount: 142,
-            searchEngine: 'google',
-            aiChatHistory: [],
-            lastAiContext: null,
-            customApiKey: (() => {
-                try { return localStorage.getItem('terra_gemini_key') || ''; } catch (e) { return ''; }
-            })()
-        };
-
-        function getActiveTab() {
-            return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
-        }
-
-        function extractDomain(url) {
-            try {
-                if (!url) return '';
-                if (url.startsWith('terra://')) return url;
-                const u = new URL(url.startsWith('http') ? url : 'https://' + url);
-                return u.hostname.replace(/^www\./, '');
-            } catch (e) {
-                return url;
-            }
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
-        }
-
-        function triggerLoadingBar() {
-            const bar = document.getElementById('loading-bar');
-            if (!bar) return;
-            bar.classList.remove('loading-active');
-            void bar.offsetWidth;
-            bar.classList.add('loading-active');
-        }
-
-        function refreshIcons() {
-            try {
-        // Открытие реального сайта и ссылок напрямую в окне Terra (с резервным переходом через <a> и location.href)
-        function navigateTo(url, customTitle = null) {
-            if (!url) return;
-            if (url.startsWith('terra://search?q=')) {
-                performInAppSearch(decodeURIComponent(url.replace('terra://search?q=', '')));
-                return;
-            }
-
-            const fullUrl = /^https?:\/\//i.test(url) ? url : 'https://' + url;
-            triggerLoadingBar();
-
-            if (!state.incognito) {
-                state.history.unshift({
-                    title: customTitle || extractDomain(fullUrl),
-                    url: fullUrl,
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                });
-                if (state.history.length > 50) state.history.pop();
-            }
-
-            try {
-                const tempLink = document.createElement('a');
-                tempLink.href = fullUrl;
-                tempLink.rel = 'noopener noreferrer';
-                document.body.appendChild(tempLink);
-                tempLink.click();
-                document.body.removeChild(tempLink);
-            } catch (e) {}
-
-            try {
-                window.location.href = fullUrl;
-            } catch (e) {}
-        }
-
-        // Перехват всех кликов по <a> и window.open, чтобы ссылки не уходили в чужие окна/браузеры
-        document.addEventListener('click', function (e) {
-            const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-            if (!link) return;
-            const href = link.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-            if (/^https?:\/\//i.test(href)) {
-                e.preventDefault();
-                navigateTo(href);
-            }
-        }, true);
-
-        window.open = function (url) {
-            if (url) navigateTo(String(url));
-            return null;
-        };
-
-        function buildDefaultSearchCards(query) {
-            const q = encodeURIComponent(query);
-            return [
-                {
-                    title: `${query} — Открыть в Google Поиске`,
-                    domain: 'google.com',
-                    desc: 'Перейти к результатам поиска Google внутри Terra.',
-                    uri: `https://www.google.com/search?q=${q}`,
-                    badge: 'Google'
-                },
-                {
-                    title: `${query} — Найти в Яндексе`,
-                    domain: 'yandex.by',
-                    desc: 'Поиск сайтов, картинок и ответов в Яндексе.',
-                    uri: `https://yandex.by/search/?text=${q}`,
-                    badge: 'Яндекс'
-                },
-                {
-                    title: `${query} — Википедия`,
-                    domain: 'ru.wikipedia.org',
-                    desc: 'Энциклопедическая справка по теме запроса.',
-                    uri: `https://ru.wikipedia.org/w/index.php?search=${q}`,
-                    badge: 'Статья'
-                },
-                {
-                    title: `${query} — Видео на YouTube`,
-                    domain: 'm.youtube.com',
-                    desc: 'Смотреть видео и обзоры по вашему запросу.',
-                    uri: `https://m.youtube.com/results?search_query=${q}`,
-                    badge: 'Видео'
-                }
-            ];
-        }
-
-        async function performInAppSearch(query) {
-            triggerLoadingBar();
-            const tab = getActiveTab();
-            const searchVirtualUrl = `terra://search?q=${encodeURIComponent(query)}`;
-
-            if (tab.history[tab.historyIndex] !== searchVirtualUrl) {
-                tab.history = tab.history.slice(0, tab.historyIndex + 1);
-                tab.history.push(searchVirtualUrl);
-                tab.historyIndex = tab.history.length - 1;
-            }
-
-            tab.url = searchVirtualUrl;
-            tab.title = query;
-            tab.searchQuery = query;
-
-            if (!state.incognito) {
-                state.history.unshift({
-                    title: `Поиск: ${query}`,
-                    url: searchVirtualUrl,
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                });
-                if (state.history.length > 50) state.history.pop();
-            }
-
-            renderBrowserState();
-            executeTerraSearch(query);
-        }
-
-        function executeTerraSearch(query) {
-            const aiTextEl = document.getElementById('search-ai-text');
-            const linksContainer = document.getElementById('search-links-container');
-
-            document.getElementById('search-query-display').textContent = query;
-            document.getElementById('search-engine-badge').textContent = state.searchEngine.toUpperCase();
-
-            const defaultCards = buildDefaultSearchCards(query);
-            linksContainer.innerHTML = defaultCards.map(card => `
-                <div onclick="navigateTo('${escapeSingleQuotes(card.uri)}', '${escapeSingleQuotes(card.title)}')" class="cursor-pointer block bg-terra-surface hover:bg-terra-surfaceHover p-4 rounded-2xl border border-white/10 transition space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] text-terra-muted truncate">${escapeHtml(card.domain)}</span>
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white">${escapeHtml(card.badge)} ↗</span>
-                    </div>
-                    <div class="text-sm font-semibold text-white">${escapeHtml(card.title)}</div>
-                    <div class="text-xs text-terra-muted">${escapeHtml(card.desc)}</div>
-                </div>
-            `).join('');
-
-            aiTextEl.innerHTML = buildLocalSmartAnswer(query);
-        }
-
-        function handleUrlSubmit(e) {
-            if (e && e.preventDefault) e.preventDefault();
-            const input = document.getElementById('url-input');
-            const query = (input && input.value ? input.value : '').trim();
-            if (!query) return;
-            if (input && input.blur) input.blur();
-
-            const isUrl = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/.*)?$/i.test(query) && !query.includes(' ');
-            if (isUrl) {
-                navigateTo(query.startsWith('http') ? query : 'https://' + query, query);
-            } else {
-                performInAppSearch(query);
-            }
-        }
-
-        function goHome() {
-            const tab = getActiveTab();
-            tab.url = '';
-            tab.title = 'Новая вкладка';
-            tab.history = [''];
-            tab.historyIndex = 0;
-            renderBrowserState();
-        }
-
-        function goBack() {
-            const tab = getActiveTab();
-            if (tab.historyIndex > 0) {
-                tab.historyIndex--;
-                const prevUrl = tab.history[tab.historyIndex] || '';
-                tab.url = prevUrl;
-                if (prevUrl.startsWith('terra://search?q=')) {
-                    const q = decodeURIComponent(prevUrl.replace('terra://search?q=', ''));
-                    tab.searchQuery = q;
-                    tab.title = q;
-                    renderBrowserState();
-                    executeTerraSearch(q);
-                    return;
-                }
-                tab.title = 'Новая вкладка';
-                renderBrowserState();
-            } else if (tab.url) {
-                goHome();
-            } else if (window.history.length > 1) {
-                window.history.back();
-            }
-        }
-
-        function reloadOrForward() {
-            const tab = getActiveTab();
-            if (tab.url && tab.url.startsWith('terra://search')) {
-                triggerLoadingBar();
-                executeTerraSearch(tab.searchQuery || tab.title);
-                showToast('Поиск обновлён');
-            } else {
-                showToast('Вы на главной странице');
-            }
-        }
-
-        function reloadPage() { reloadOrForward(); }
-
-        function focusUrlInput() {
-            const input = document.getElementById('url-input');
-            input.focus();
-            input.select();
-        }
-
-        function clearUrlInput() {
-            const input = document.getElementById('url-input');
-            input.value = '';
-            input.focus();
-            document.getElementById('clear-url-btn').classList.add('hidden');
-        }
-
-        document.getElementById('url-input').addEventListener('input', (e) => {
-            document.getElementById('clear-url-btn').classList.toggle('hidden', e.target.value.length === 0);
-        });
-
-        function renderBrowserState() {
-            const tab = getActiveTab();
-            const homeView = document.getElementById('home-view');
-            const webView = document.getElementById('web-view');
-            const urlInput = document.getElementById('url-input');
-            const lockIcon = document.getElementById('lock-icon');
-            const btnBack = document.getElementById('btn-back');
-
-            document.getElementById('tab-count-badge').textContent = state.tabs.length;
-            document.getElementById('modal-tab-count').textContent = state.tabs.length;
-            btnBack.disabled = (tab.historyIndex <= 0 && !tab.url);
-
-            if (!tab.url) {
-                homeView.classList.remove('hidden');
-                webView.classList.add('hidden');
-                urlInput.value = '';
-                lockIcon.classList.add('hidden');
-            } else {
-                homeView.classList.add('hidden');
-                webView.classList.remove('hidden');
-                urlInput.value = tab.searchQuery || tab.title;
-                lockIcon.classList.remove('hidden');
-            }
-
-            renderQuickPills();
-            renderBookmarks();
-            renderHistory();
-            renderTabs();
-            refreshIcons();
-        }
-
-        function renderQuickPills() {
-            document.getElementById('quick-pills').innerHTML = state.bookmarks.map(b => `
-                <button type="button" onclick="navigateTo('${escapeSingleQuotes(b.url)}', '${escapeSingleQuotes(b.title)}')" class="shrink-0 bg-terra-surface hover:bg-terra-surfaceHover active:scale-95 transition pl-2 pr-4 py-2 rounded-full flex items-center gap-2.5 border border-white/5">
-                    <div class="w-8 h-8 rounded-full ${b.color || 'bg-terra-accent'} flex items-center justify-center text-white">
-                        <i data-lucide="${b.icon || 'globe'}" class="w-4 h-4"></i>
-                    </div>
-                    <span class="text-xs font-medium text-white">${escapeHtml(b.title)}</span>
-                </button>
-            `).join('');
-        }
-
-        function renderBookmarks() {
-            document.getElementById('bookmarks-list').innerHTML = state.bookmarks.map((b, idx) => `
-                <div class="flex items-center justify-between p-3 rounded-2xl bg-terra-surface/80 hover:bg-terra-surface transition">
-                    <div onclick="navigateTo('${escapeSingleQuotes(b.url)}', '${escapeSingleQuotes(b.title)}'); closeAllModals();" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
-                        <div class="w-10 h-10 rounded-xl ${b.color || 'bg-terra-accent'} flex items-center justify-center text-white shrink-0">
-                            <i data-lucide="${b.icon || 'globe'}" class="w-5 h-5"></i>
-                        </div>
-                        <div class="truncate">
-                            <div class="text-sm font-semibold text-white truncate">${escapeHtml(b.title)}</div>
-                            <div class="text-xs text-terra-muted truncate">${escapeHtml(b.url)}</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="removeBookmark(${idx})" class="p-2 text-terra-muted hover:text-terra-accent transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function addCurrentToBookmarks() {
-            const tab = getActiveTab();
-            if (!tab.url) {
-                showToast('Откройте страницу, чтобы добавить в закладки');
-                return;
-            }
-            if (state.bookmarks.some(b => b.url === tab.url)) {
-                showToast('Уже в избранном');
-                return;
-            }
-            state.bookmarks.unshift({ title: tab.title, url: tab.url, icon: 'star', color: 'bg-terra-accent' });
-            renderQuickPills();
-            renderBookmarks();
-            refreshIcons();
-            showToast('Добавлено в избранное');
-        }
-
-        function toggleBookmarkCurrent() {
-            const tab = getActiveTab();
-            if (tab.url) addCurrentToBookmarks();
-            else toggleModal('ai-modal');
-        }
-
-        function removeBookmark(index) {
-            state.bookmarks.splice(index, 1);
-            renderQuickPills();
-            renderBookmarks();
-            refreshIcons();
-            showToast('Закладка удалена');
-        }
-
-        function renderTabs() {
-            document.getElementById('tabs-grid').innerHTML = state.tabs.map(t => {
-                const isActive = t.id === state.activeTabId;
-                return `
-                    <div onclick="switchTab(${t.id})" class="relative rounded-2xl p-3.5 h-32 flex flex-col justify-between cursor-pointer transition border ${isActive ? 'bg-terra-surface border-terra-accent shadow-lg shadow-terra-accent/10' : 'bg-[#1C1C1E]/60 border-white/5 hover:bg-terra-surface'}">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold truncate text-white">${escapeHtml(t.title)}</span>
-                            <button type="button" onclick="event.stopPropagation(); closeTab(${t.id})" class="w-6 h-6 rounded-full bg-black/40 hover:bg-terra-accent flex items-center justify-center text-white shrink-0 transition">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                        <div class="flex flex-col items-center justify-center my-auto opacity-70">
-                            <span class="font-script text-2xl text-white">Terra</span>
-                        </div>
-                        <div class="text-[10px] text-terra-muted truncate">${escapeHtml(t.url || 'Стартовая страница')}</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function createNewTab() {
-            const newId = Date.now();
-            state.tabs.push({ id: newId, title: 'Новая вкладка', url: '', history: [''], historyIndex: 0 });
-            state.activeTabId = newId;
-            closeAllModals();
-            renderBrowserState();
-        }
-
-        function switchTab(id) {
-            state.activeTabId = id;
-            closeAllModals();
-            renderBrowserState();
-        }
-
-        function closeTab(id) {
-            if (state.tabs.length === 1) {
-                goHome();
-                closeAllModals();
-                return;
-            }
-            const idx = state.tabs.findIndex(t => t.id === id);
-            state.tabs = state.tabs.filter(t => t.id !== id);
-            if (state.activeTabId === id) {
-                state.activeTabId = state.tabs[Math.max(0, idx - 1)].id;
-            }
-            renderBrowserState();
-        }
-
-        function closeAllTabs() {
-            state.tabs = [{ id: Date.now(), title: 'Новая вкладка', url: '', history: [''], historyIndex: 0 }];
-            state.activeTabId = state.tabs[0].id;
-            closeAllModals();
-            renderBrowserState();
-            showToast('Все вкладки закрыты');
-        }
-
-        function renderHistory() {
-            const list = document.getElementById('history-list');
-            if (state.history.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-xs text-terra-muted">История посещений пуста</div>`;
-                return;
-            }
-            list.innerHTML = state.history.map(item => `
-                <div onclick="navigateTo('${escapeSingleQuotes(item.url)}', '${escapeSingleQuotes(item.title)}'); closeAllModals();" class="flex items-center justify-between p-3 rounded-2xl bg-terra-surface/60 hover:bg-terra-surface cursor-pointer transition">
-                    <div class="min-w-0 pr-3">
-                        <div class="text-sm font-medium text-white truncate">${escapeHtml(item.title)}</div>
-                        <div class="text-xs text-terra-muted truncate">${escapeHtml(item.url)}</div>
-                    </div>
-                    <span class="text-[11px] text-terra-muted shrink-0">${escapeHtml(item.time)}</span>
-                </div>
-            `).join('');
-        }
-
-        function clearHistory() {
-            state.history = [];
-            renderHistory();
-            showToast('История очищена');
-        }
-
-        // ==================== TERRA AI: РЕЦЕПТЫ, МЕНЮ И ЖИВОЙ ДИАЛОГ ====================
-        function toggleAiKeyBox() {
-            const box = document.getElementById('ai-key-box');
-            const input = document.getElementById('gemini-key-input');
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                input.value = state.customApiKey || '';
-                input.focus();
-            }
-        }
-
-        function saveGeminiApiKey() {
-            const key = document.getElementById('gemini-key-input').value.trim();
-            state.customApiKey = key;
-            try {
-                if (key) localStorage.setItem('terra_gemini_key', key);
-                else localStorage.removeItem('terra_gemini_key');
-            } catch (e) {}
-            document.getElementById('ai-key-box').classList.add('hidden');
-            updateAiModeBadge();
-            showToast(key ? 'Ключ сохранён' : 'Ключ удалён');
-        }
-
-        function updateAiModeBadge() {
-            const badge = document.getElementById('ai-mode-badge');
-            if (badge) {
-                badge.textContent = state.customApiKey
-                    ? 'Gemini API подключён • Рецепты и меню'
-                    : 'Рецепты, меню и умный помощник';
-            }
-        }
-
-        function clearAiChat() {
-            state.aiChatHistory = [];
-            state.lastAiContext = null;
-            const container = document.getElementById('ai-chat-messages');
-            container.innerHTML = `
-                <div class="bg-terra-surface p-3.5 rounded-2xl rounded-tl-sm text-sm text-white/90 max-w-[90%]">
-                    Чат очищен. Напишите продукты для рецепта, задачу по составлению меню или просто задайте любой вопрос!
-                </div>
-            `;
-        }
-
-        function extractIngredientsFromPrompt(lowerPrompt) {
-            const knownFoods = [
-                'курица', 'куриное филе', 'курицы', 'индейка', 'говядина', 'свинина', 'лосось', 'креветки', 'кальмар', 'рыба',
-                'сыр', 'моцарелла', 'пармезан', 'сливки', 'сливочный сыр', 'яйца', 'томаты', 'помидоры', 'авокадо', 'грибы',
-                'шампиньоны', 'картофель', 'рис', 'макароны', 'паста', 'шпинат', 'зелень', 'чеснок', 'лук', 'тыква', 'брокколи', 'творог'
-            ];
-
-            const found = [];
-            for (const food of knownFoods) {
-                if (lowerPrompt.includes(food)) {
-                    const normalized = food === 'курицы' ? 'куриное филе' : (food === 'помидоры' ? 'томаты' : food);
-                    if (!found.includes(normalized)) found.push(normalized);
-                }
-            }
-            if (found.length > 0) return found;
-
-            const afterIz = lowerPrompt.split(/\bиз\b/i)[1];
-            if (afterIz) {
-                const cleaned = afterIz
-                    .replace(/продуктов|ингредиентов|холодильника|на ужин|на обед|на завтрак|с девушкой|романтический ужин/gi, '')
-                    .split(/,| и |\+|\./i)
-                    .map(s => s.replace(/^(мне|нам|чуть|немного|свежего|свежей|свежих)\s+/i, '').trim())
-                    .filter(s => s.length > 2 && !/ужин|девушк|романт|блюд|рецепт/i.test(s));
-                if (cleaned.length > 0) return cleaned.slice(0, 4);
-            }
-            return [];
-        }
-
-        function buildMenuPlan(lowerPrompt) {
-            const isRomantic = /романт|свидан|вдвоем|девушк|парн/i.test(lowerPrompt);
-            const isBanquet = /банкет|праздник|день рожден|гост|фуршет|компан/i.test(lowerPrompt);
-            const isHealthy = /пп|похуден|легк|зож|диет|калор/i.test(lowerPrompt);
-
-            if (isRomantic) {
-                return `<b>Меню для романтического ужина на двоих</b><br><br>` +
-                    `<b>1. Закуска:</b> Брускетты с вялеными томатами, страчателлой и базиликом (2 порции по 110 г).<br>` +
-                    `<b>2. Основное блюдо:</b> Медальоны из куриного филе или лосося в сливочно-трюфельном соусе с запечённой спаржей / брокколи (2 порции по 290 г).<br>` +
-                    `<b>3. Десерт:</b> Панна-котта с ягодным кули или тирамису (2 порции по 130 г).<br>` +
-                    `<b>4. Напиток:</b> Освежающий лимонад с мятой и маракуйей или безалкогольный глинтвейн.<br><br>` +
-                    `Хотите, я распишу подробный рецепт с граммовками для любого из этих блюд?`;
-            }
-
-            if (isBanquet) {
-                return `<b>Сбалансированное меню для компании / праздника</b><br><br>` +
-                    `<b>Холодные закуски:</b><br>• Антипасти-плато (сыры, оливки, вяленые томаты, гриссини) — 350 г<br>• Тарталетки с креветкой и сливочным сыром — 8 шт.<br><br>` +
-                    `<b>Салаты:</b><br>• Тёплый салат с ростбифом и печёным перцем — 450 г<br>• Салат с кальмаром, авокадо и цитрусовой заправкой — 450 г<br><br>` +
-                    `<b>Горячее:</b><br>• Ассорти пицц на тонком тесте (2 вида по 550 г)<br>• Томлёные говяжьи щёчки или куриные рулетики со шпинатом и картофельным гратеном<br><br>` +
-                    `Напишите, на сколько человек рассчитываем и какие есть предпочтения — скорректирую граммовки!`;
-            }
-
-            if (isHealthy) {
-                return `<b>Лёгкое сбалансированное меню на день (КБЖУ-баланс)</b><br><br>` +
-                    `<b>Завтрак:</b> Скрэмбл из 2 яиц с авокадо, цельнозерновым тостом и томатами черри (~390 ккал).<br>` +
-                    `<b>Обед:</b> Крем-суп из тыквы и брокколи + филе индейки на гриле с киноа и салатом (~520 ккал).<br>` +
-                    `<b>Перекус:</b> Греческий йогурт с ягодами и орехами (~180 ккал).<br>` +
-                    `<b>Ужин:</b> Запечённый лосось или треска с зелёной фасолью и лимоном (~410 ккал).<br><br>` +
-                    `Могу расписать пошаговый рецепт любого приёма пищи или заменить продукты.`;
-            }
-
-            return `<b>Сбалансированное обеденное меню на 5 дней</b><br><br>` +
-                `<b>День 1:</b> Тыквенный крем-суп с семечками • Куриное филе в сливочно-грибном соусе с рисом • Салат из свежих овощей.<br>` +
-                `<b>День 2:</b> Куриный бульон с домашней лапшой и зеленью • Паста с томатами, базиликом и пармезаном • Салат с рукколой.<br>` +
-                `<b>День 3:</b> Борщ со сметаной и чесночной пампушкой • Запечённая индейка с картофелем по-деревенски • Капустный салат.<br>` +
-                `<b>День 4:</b> Грибной суп-пюре • Треска или лосось на пару с брокколи и лимонным соусом • Салат с авокадо.<br>` +
-                `<b>День 5:</b> Солянка мясная или томатный суп • Пицца на тонком тесте с моцареллой и ветчиной • Лёгкий греческий салат.<br><br>` +
-                `Напишите, если нужно адаптировать меню под кафе/доставку, убрать какие-то продукты или расписать техкарту любого блюда!`;
-        }
-
-        function buildDetailedRecipe(lowerPrompt) {
-            const isRomantic = /романт|свидан|вдвоем|девушк|парн/i.test(lowerPrompt);
-            const isQuick = /быстр|на скорую|за 15|за 20|прост/i.test(lowerPrompt);
-            const extracted = extractIngredientsFromPrompt(lowerPrompt);
-
-            const mainIng = extracted[0] || 'куриное филе';
-            const secondIng = extracted[1] || (isRomantic ? 'сливки 20%' : 'томаты');
-            const thirdIng = extracted[2] || (isRomantic ? 'сыр пармезан' : 'сыр моцарелла');
-
-            state.lastAiContext = { type: 'recipe', mainIng, secondIng, thirdIng };
-
-            const dishTitle = isRomantic
-                ? `Нежное ${mainIng} со ${secondIng} и ${thirdIng} для ужина вдвоём`
-                : `Фирменное блюдо: ${mainIng} с ${secondIng} и ${thirdIng}`;
-
-            const ingredientsList = [
-                `• ${capitalizeFirst(mainIng)} — 320 г`,
-                `• ${capitalizeFirst(secondIng)} — 150 г`,
-                `• ${capitalizeFirst(thirdIng)} — 90 г`,
-                `• Чеснок — 2 зубчика (8 г)`,
-                `• Масло оливковое или сливочное — 20 г`,
-                `• Соль, свежемолотый чёрный перец, прованские травы — по вкусу`,
-                `• Свежая зелень (базилик или петрушка) — 10 г`
-            ].join('<br>');
-
-            const steps = [
-                `1. <b>Подготовка (5 мин):</b> Нарежьте ${mainIng} ровными кусочками толщиной 1,5–2 см, обсушите бумажным полотенцем, посолите и поперчите.`,
-                `2. <b>Обжарка (6 мин):</b> Разогрейте сковороду с маслом на среднем огне, обжарьте ${mainIng} по 2,5–3 минуты с каждой стороны до золотистой корочки.`,
-                `3. <b>Соус и томление (7 мин):</b> Добавьте измельчённый чеснок и ${secondIng}, убавьте огонь и томите под крышкой 5–7 минут, чтобы вкусы объединились.`,
-                `4. <b>Финал и подача:</b> Посыпьте блюдо тёртым сыром (${thirdIng}), дайте ему расплавиться 1–2 минуты и украсьте свежей зеленью.`
-            ].join('<br>');
-
-            const tip = isQuick
-                ? 'Совет: чтобы сократить время до 15 минут, нарежьте ингредиенты тонкими полосками.'
-                : 'Выход готового блюда: ~520 г (2 полноценные порции). Могу пересчитать граммовки на другое количество порций или предложить гарнир.';
-
-            return `<b>${dishTitle}</b><br><br>` +
-                `<b>Ингредиенты (на 2 порции):</b><br>${ingredientsList}<br><br>` +
-                `<b>Пошаговое приготовление:</b><br>${steps}<br><br>` +
-                `<span class="text-terra-muted text-xs">${tip}</span>`;
-        }
-
-        function buildLocalSmartAnswer(prompt) {
-            const raw = prompt.trim();
-            const p = raw.toLowerCase();
-
-            // Уточняющие реплики в рамках диалога
-            if (state.lastAiContext && (/еще|ещё|друг|вариант|замен|пересчит|на\s+\d+\s+порц|подробн/i.test(p))) {
-                if (/на\s+(\d+)\s+порц/i.test(p)) {
-                    const count = parseInt(p.match(/на\s+(\d+)\s+порц/i)[1], 10) || 4;
-                    const factor = count / 2;
-                    const { mainIng, secondIng, thirdIng } = state.lastAiContext;
-                    return `<b>Пересчёт ингредиентов на ${count} порций:</b><br><br>` +
-                        `• ${capitalizeFirst(mainIng)} — ${Math.round(320 * factor)} г<br>` +
-                        `• ${capitalizeFirst(secondIng)} — ${Math.round(150 * factor)} г<br>` +
-                        `• ${capitalizeFirst(thirdIng)} — ${Math.round(90 * factor)} г<br>` +
-                        `• Масло для жарки — ${Math.round(20 * factor)} г<br>` +
-                        `• Чеснок, соль, специи и зелень — по вкусу.<br><br>` +
-                        `Технология приготовления остаётся той же, только обжаривайте ${mainIng} в 2 захода, чтобы сохранить румяную корочку.`;
-                }
-                if (state.lastAiContext.type === 'menu') {
-                    return buildMenuPlan(p + ' банкет');
-                }
-            }
-
-            // Приветствия и общение
-            if (/^(привет|здравствуй|хай|добрый день|добрый вечер|как дела|кто ты|что ты умеешь)/i.test(p)) {
-                return `Привет! Я <b>Terra AI</b> — ваш кулинарный и повседневный помощник.<br><br>` +
-                    `Вот чем я могу помочь прямо сейчас:<br>` +
-                    `• <b>Придумать рецепт с граммовками</b> из продуктов, которые есть под рукой;<br>` +
-                    `• <b>Составить меню</b> (на неделю, для бизнес-ланча, ужина вдвоём или праздника);<br>` +
-                    `• <b>Подобрать блюда</b> в стиле Terra Pizza под настроение;<br>` +
-                    `• <b>Пообщаться</b> и ответить на ваши вопросы.<br><br>` +
-                    `Напишите, например: <i>«Составь меню на 3 дня»</i> или <i>«Что приготовить из курицы, грибов и сливок?»</i>`;
-            }
-
-            if (/спасибо|благодар|круто|отлично|супер/i.test(p) && raw.length < 35) {
-                return `Всегда рад помочь! Если захотите изменить ингредиенты, пересчитать порции или составить новое меню — просто напишите.`;
-            }
-
-            // Составление меню
-            if (/меню|рацион|бизнес-ланч|на неделю|на\s+\d+\s+дн|банкет|фуршет|завтрак.*обед.*ужин/i.test(p) && !/terra pizza|терра пицца/i.test(p)) {
-                state.lastAiContext = { type: 'menu' };
-                return buildMenuPlan(p);
-            }
-
-            // Рекомендации в стиле Terra Pizza
-            if (/terra pizza|терра пицца|пицц|острое и сытное|легкое и свежее/i.test(p)) {
-                const isSpicy = /остр|перц|халапень|чили|пикант/i.test(p);
-                const isLight = /легк|салат|морепродукт|кальмар|кревет|рыб|пп/i.test(p);
-                const isWarmAutumn = /осен|тыкв|суп|согре|уют/i.test(p);
-
-                let dishTitle = 'Пицца «Терра Специале» на тонком тесте';
-                let dishDesc = 'Хрустящее тесто, томатный соус, тянущаяся моцарелла и сбалансированная начинка — универсальный хит.';
-                let dishWhy = 'Подходит для сытного ужина или компании.';
-
-                if (isSpicy) {
-                    dishTitle = 'Острая пицца с халапеньо и пикантной колбаской';
-                    dishDesc = 'Тонкое тесто, томатный соус, расплавленная моцарелла, острый перец халапеньо и пряная мясная начинка.';
-                    dishWhy = 'Яркая острота и насыщенный вкус.';
-                } else if (isLight) {
-                    dishTitle = 'Салат с кальмаром, авокадо и свежей зеленью';
-                    dishDesc = 'Нежный кальмар, спелый авокадо, хрустящий огурец, салатный микс и лёгкая заправка.';
-                    dishWhy = 'Свежее и лёгкое блюдо без тяжести.';
-                } else if (isWarmAutumn) {
-                    dishTitle = 'Согревающий крем-суп из запечённой тыквы';
-                    dishDesc = 'Бархатистый крем-суп со сливочными нотами, тыквенными семечками и пряностями.';
-                    dishWhy = 'Отлично согревает в прохладную погоду.';
-                }
-
-                return `<b>${dishTitle}</b> <span class="text-terra-accent text-xs">• Стиль Terra Pizza</span><br><br>` +
-                    `<b>Почему подойдёт:</b> ${dishWhy}<br>` +
-                    `<b>Описание:</b> ${dishDesc}<br><br>` +
-                    `<div class="flex flex-wrap gap-2 mt-1">` +
-                    `<button type="button" onclick="closeAllModals(); navigateTo('https://terrapizza.by', 'Terra Pizza');" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-terra-accent text-white text-xs font-semibold">Открыть Terra Pizza ↗</button>` +
-                    `<button type="button" onclick="sendQuickAiPrompt('Придумай домашний рецепт с граммовками: ${escapeSingleQuotes(dishTitle)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 text-white text-xs font-medium border border-white/10">Домашний рецепт</button>` +
-                    `</div>`;
-            }
-
-            // Генерация рецептов
-            if (/блюд|рецепт|приготов|поесть|ужин|завтрак|обед|сгенерир|придума|создай|из\s+|продуктов|ингредиент|куриц|мяс|рыб|сыр|овощ|паст|салат|суп|десерт|техкарт|граммов/i.test(p)) {
-                return buildDetailedRecipe(p);
-            }
-
-            // Общий диалог / любой другой вопрос
-            return `Понял ваш запрос: «<b>${escapeHtml(raw)}</b>».<br><br>` +
-                `Если вы хотите, чтобы я составил <b>рецепт</b>, расписал <b>меню</b> или помог с конкретной задачей, уточните пару деталей (например, список продуктов, количество гостей или повод) — я сразу подготовлю развёрнутый план.<br><br>` +
-                `Также могу найти актуальную информацию в интернете по этой теме:<br>` +
-                `<button type="button" onclick="closeAllModals(); performInAppSearch('${escapeSingleQuotes(raw)}');" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-terra-accent text-white text-xs font-semibold">Найти в Terra Search ↗</button>`;
-        }
-
-        async function callGeminiWithRetry(userQuery, systemPrompt) {
-            const apiKey = state.customApiKey || "";
-            if (!apiKey) {
-                return buildLocalSmartAnswer(userQuery);
-            }
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const contents = state.aiChatHistory.slice(-10).map(m => ({
-                role: m.role === 'user' ? 'user' : 'model',
-                parts: [{ text: m.text }]
-            }));
-            const payload = {
-                contents: contents.length ? contents : [{ role: 'user', parts: [{ text: userQuery }] }],
-                systemInstruction: { parts: [{ text: systemPrompt }] }
-            };
-            const delays = [800, 1600];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const data = await response.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                    return text || buildLocalSmartAnswer(userQuery);
-                } catch (err) {
-                    if (attempt === delays.length) return buildLocalSmartAnswer(userQuery);
-                    await new Promise(res => setTimeout(res, delays[attempt]));
-                }
-            }
-        }
-
-        async function handleAiSubmit(e) {
-            if (e) e.preventDefault();
-            const input = document.getElementById('ai-input');
-            const prompt = input.value.trim();
-            if (!prompt) return;
-
-            input.value = '';
-            appendAiMessage(prompt, 'user');
-            state.aiChatHistory.push({ role: 'user', text: prompt });
-            const loadingId = appendAiMessage('Terra AI печатает...', 'ai', true);
-
-            try {
-                const reply = await callGeminiWithRetry(
-                    prompt,
-                    "Ты — умный и дружелюбный ассистент Terra AI. Свободно общаешься с пользователем, разрабатываешь подробные рецепты с граммовками и пошаговым приготовлением, составляешь сбалансированное меню под любые задачи и советуешь блюда в стиле Terra Pizza на русском языке."
-                );
-                const finalReply = reply || buildLocalSmartAnswer(prompt);
-                state.aiChatHistory.push({ role: 'model', text: finalReply.replace(/<[^>]+>/g, ' ') });
-                updateAiMessage(loadingId, finalReply);
-            } catch (err) {
-                const fallbackReply = buildLocalSmartAnswer(prompt);
-                updateAiMessage(loadingId, fallbackReply);
-            }
-        }
-
-        function sendQuickAiPrompt(text) {
-            const input = document.getElementById('ai-input');
-            input.value = text;
-            handleAiSubmit();
-        }
-
-        function openSmartSummary() {
-            toggleModal('ai-modal');
-            sendQuickAiPrompt('Составь сбалансированное меню на 5 дней (обеды)');
-        }
-
-        function appendAiMessage(text, sender, isLoading = false) {
-            const container = document.getElementById('ai-chat-messages');
-            const id = 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-            const div = document.createElement('div');
-            div.id = id;
-            div.className = sender === 'user'
-                ? 'bg-terra-accent text-white p-3.5 rounded-2xl rounded-tr-sm text-sm max-w-[85%] ml-auto'
-                : `bg-terra-surface text-white/90 p-3.5 rounded-2xl rounded-tl-sm text-sm max-w-[90%] ${isLoading ? 'animate-pulse text-terra-muted' : ''}`;
-            div.innerHTML = text.replace(/\n/g, '<br>');
-            container.appendChild(div);
-            container.scrollTop = container.scrollHeight;
-            return id;
-        }
-
-        function updateAiMessage(id, newText) {
-            const el = document.getElementById(id);
-            if (el) {
-                el.classList.remove('animate-pulse', 'text-terra-muted');
-                el.innerHTML = newText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-                const container = document.getElementById('ai-chat-messages');
-                container.scrollTop = container.scrollHeight;
-            }
-        }
-
-        // ==================== МОДАЛКИ И УТИЛИТЫ ====================
-        function toggleModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (!modal) return;
-            const isHidden = modal.classList.contains('hidden');
-            closeAllModals();
-            if (isHidden) {
-                modal.classList.remove('hidden');
-                refreshIcons();
-            }
-        }
-
-        function closeAllModals() {
-            ['tabs-modal', 'bookmarks-modal', 'history-modal', 'ai-modal', 'menu-modal', 'page-options-modal', 'downloads-modal']
-                .forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
-                });
-        }
-
-        function renderDownloads() {
-            const list = document.getElementById('downloads-list');
-            if (!list) return;
-            list.innerHTML = state.downloads.map((d, idx) => `
-                <div class="flex items-center justify-between p-3 rounded-2xl bg-terra-surface/80 border border-white/5">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-terra-accent/20 text-terra-accent flex items-center justify-center shrink-0">
-                            <i data-lucide="${d.type || 'file'}" class="w-5 h-5"></i>
-                        </div>
-                        <div class="truncate">
-                            <div class="text-sm font-semibold text-white truncate">${escapeHtml(d.name)}</div>
-                            <div class="text-xs text-terra-muted">${escapeHtml(d.size)} • ${escapeHtml(d.time)}</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="removeDownload(${idx})" class="p-2 text-terra-muted hover:text-terra-accent transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-            refreshIcons();
-        }
-
-        function saveCurrentPageOffline() {
-            const tab = getActiveTab();
-            const fileName = (tab.title || 'Terra_Home').replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_') + '.html';
-            state.downloads.unshift({ name: fileName, size: '420 KB', time: 'Только что', type: 'file-code' });
-            document.getElementById('download-dot').classList.remove('hidden');
-            renderDownloads();
-            showToast('Страница сохранена в загрузки');
-        }
-
-        function removeDownload(idx) {
-            state.downloads.splice(idx, 1);
-            renderDownloads();
-            showToast('Файл удалён');
-        }
-
-        function toggleIncognito() {
-            state.incognito = !state.incognito;
-            const badge = document.getElementById('incognito-badge');
-            const menuStatus = document.getElementById('incognito-menu-status');
-            if (state.incognito) {
-                badge.classList.remove('hidden');
-                menuStatus.textContent = 'Активен';
-                menuStatus.classList.add('text-terra-accent');
-                showToast('Режим Инкогнито включён');
-            } else {
-                badge.classList.add('hidden');
-                menuStatus.textContent = 'Выключен';
-                menuStatus.classList.remove('text-terra-accent');
-                showToast('Обычный режим');
-            }
-        }
-
-        function toggleSetting(key) {
-            if (key === 'adblock') {
-                state.adblock = !state.adblock;
-                const status = document.getElementById('adblock-status');
-                status.textContent = state.adblock ? `Включен (${state.blockedCount})` : 'Выключен';
-                status.className = state.adblock ? 'text-[10px] text-emerald-400' : 'text-[10px] text-terra-muted';
-                showToast(state.adblock ? 'Terra Shield включён' : 'Terra Shield выключен');
-            }
-        }
-
-        function setSearchEngine(engine) {
-            state.searchEngine = engine;
-            document.querySelectorAll('.engine-btn').forEach(btn => {
-                btn.className = btn.dataset.engine === engine
-                    ? 'engine-btn py-2 rounded-xl text-xs font-medium bg-terra-accent text-white transition'
-                    : 'engine-btn py-2 rounded-xl text-xs font-medium bg-black/40 text-terra-muted hover:text-white transition';
-            });
-            showToast(`Поисковик: ${engine.toUpperCase()}`);
-        }
-
-        function copyCurrentUrl() {
-            const tab = getActiveTab();
-            const textToCopy = tab.url || window.location.href;
-            const tempInput = document.createElement('input');
-            tempInput.value = textToCopy;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Ссылка скопирована');
-        }
-
-        function hideSplashScreen() {
-            const splash = document.getElementById('splash-screen');
-            if (splash) {
-                splash.classList.add('opacity-0', 'pointer-events-none');
-                setTimeout(() => {
-                    if (splash.parentNode) splash.remove();
-                }, 400);
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                updateAiModeBadge();
-                renderBrowserState();
-                renderDownloads();
-                refreshIcons();
-            } catch (err) {
-                console.error(err);
-            }
-            setTimeout(hideSplashScreen, 700);
-        });
-
-        setTimeout(hideSplashScreen, 1500);
-    </script>
-</body>
-</html>
-```
-
-### Что сделать, чтобы обновить приложение на телефоне
-
-1. Откройте `index.html` в репозитории `Terra-Brauzer`, выделите всё, вставьте новый код из файла `index.html` (следите, чтобы в начале файла не было ```` ```html ````) и нажмите **Commit changes**.
-2. Убедитесь, что в `.github/workflows/build-apk.yml` у вас стоит последний рабочий вариант с регистрацией браузера и `MainActivity.java` (если он уже сохранён — сборка запустится автоматически сразу после сохранения `index.html`).
-3. Дождитесь зелёной галочки во вкладке **Actions**, скачайте обновлённый `app-debug.apk` и переустановите приложение на телефоне.
-```
+                <div class
