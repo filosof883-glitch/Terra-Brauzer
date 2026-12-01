@@ -1,4 +1,4 @@
- name: Build Terra APK
+name: Build Terra APK
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
           mkdir -p www assets
           cp index.html www/index.html
           IMG_FILE=$(ls *.jpg *.jpeg *.png 2>/dev/null | head -n 1)
-          if command -v convert >/dev/null 2>&1; then
+          if command -v convert >/dev/null 2>&1 && [ -n "$IMG_FILE" ]; then
             convert "$IMG_FILE" -gravity center -crop 72%x72%+0+0 +repage -resize 1024x1024! assets/icon.png
           elif [ -n "$IMG_FILE" ]; then
             cp "$IMG_FILE" assets/icon.png
@@ -50,22 +50,25 @@ jobs:
 
       - name: Register Terra as browser intent handler
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
           node -e '
           const fs = require("fs");
-          const p = process.env.MANIFEST || "android/app/src/main/AndroidManifest.xml";
+          const p = "android/app/src/main/AndroidManifest.xml";
           let xml = fs.readFileSync(p, "utf8");
-          const filter = `
-        <intent-filter>
-          <action android:name="android.intent.action.VIEW" />
-          <category android:name="android.intent.category.DEFAULT" />
-          <category android:name="android.intent.category.BROWSABLE" />
-          <data android:scheme="http" />
-          <data android:scheme="https" />
-        </intent-filter>`;
+          const filter = [
+            "        <intent-filter>",
+            "          <action android:name=\"android.intent.action.VIEW\" />",
+            "          <category android:name=\"android.intent.category.DEFAULT\" />",
+            "          <category android:name=\"android.intent.category.BROWSABLE\" />",
+            "          <data android:scheme=\"http\" />",
+            "          <data android:scheme=\"https\" />",
+            "        </intent-filter>"
+          ].join("\n");
           if (!xml.includes("android.intent.category.BROWSABLE")) {
             xml = xml.replace("</activity>", filter + "\n      </activity>");
             fs.writeFileSync(p, xml, "utf8");
+            console.log("Updated AndroidManifest.xml with BROWSABLE intent-filter");
+          } else {
+            console.log("BROWSABLE intent-filter already present");
           }
           '
 
