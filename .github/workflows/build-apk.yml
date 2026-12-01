@@ -30,15 +30,11 @@ jobs:
           mkdir -p www assets
           cp index.html www/index.html
           IMG_FILE=$(ls *.jpg *.jpeg *.png 2>/dev/null | head -n 1)
-          python3 -c "
-          from PIL import Image
-          img = Image.open('$IMG_FILE').convert('RGBA')
-          w, h = img.size
-          crop = int(min(w, h) * 0.14)
-          img = img.crop((crop, crop, w - crop, h - crop))
-          img = img.resize((1024, 1024), Image.LANCZOS)
-          img.save('assets/icon.png', 'PNG')
-          "
+          if command -v convert >/dev/null 2>&1; then
+            convert "$IMG_FILE" -gravity center -crop 72%x72%+0+0 +repage -resize 1024x1024! assets/icon.png
+          else
+            cp "$IMG_FILE" assets/icon.png
+          fi
 
       - name: Create Capacitor Android project
         run: |
