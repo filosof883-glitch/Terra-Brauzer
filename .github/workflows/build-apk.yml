@@ -35,6 +35,27 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init Terra com.terra.browser --web-dir=www
           npx cap add android
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.terra.browser",
+            "appName": "Terra",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https",
+              "cleartext": true
+            },
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
+          python3 -c "
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, 'r', encoding='utf-8').read()
+          if 'android:usesCleartextTraffic' not in s:
+              s = s.replace('<application', '<application android:usesCleartextTraffic=\"true\"', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          "
           npx cap copy android
 
       - name: Set App Icon
