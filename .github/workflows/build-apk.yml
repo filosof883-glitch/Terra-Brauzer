@@ -7,33 +7,35 @@ branches:
 ​jobs:
 build:
 runs-on: ubuntu-latest
-​steps:
-- name: Checkout repository
+steps:
+- name: Checkout
 uses: actions/checkout@v4
-​- name: Setup Node.js
+​- name: Node
 uses: actions/setup-node@v4
 with:
 node-version: '20'
-​- name: Setup Java
+​- name: Java
 uses: actions/setup-java@v4
 with:
 distribution: 'temurin'
 java-version: '17'
-​- name: Prepare web assets
-run: mkdir -p www && cp index.html www/index.html
-​- name: Build Android project with Capacitor
+​- name: Web files
+run: |
+mkdir -p www
+cp index.html www/index.html
+​- name: Capacitor
 run: |
 npm init -y
 npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
 npx cap init Terra com.terra.browser --web-dir=www
 npx cap add android
 npx cap copy android
-​- name: Build debug APK
+​- name: Build APK
 run: |
 cd android
 chmod +x gradlew
 ./gradlew assembleDebug
-​- name: Upload APK artifact
+​- name: Upload APK
 uses: actions/upload-artifact@v4
 with:
 name: Terra-Browser-APK
