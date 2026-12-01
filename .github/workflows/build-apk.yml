@@ -57,6 +57,17 @@ jobs:
           s = open(p, 'r', encoding='utf-8').read()
           if 'android:usesCleartextTraffic' not in s:
               s = s.replace('<application', '<application android:usesCleartextTraffic=\"true\"', 1)
+          browser_filter = '''
+              <intent-filter>
+                <action android:name=\"android.intent.action.VIEW\" />
+                <category android:name=\"android.intent.category.DEFAULT\" />
+                <category android:name=\"android.intent.category.BROWSABLE\" />
+                <data android:scheme=\"http\" />
+                <data android:scheme=\"https\" />
+              </intent-filter>
+          '''
+          if 'android.intent.category.BROWSABLE' not in s:
+              s = s.replace('</activity>', browser_filter + '    </activity>', 1)
           open(p, 'w', encoding='utf-8').write(s)
           "
           npx cap copy android
