@@ -170,12 +170,20 @@
         .splash-emblem {
             animation: gentleFloat 1.5s ease-in-out infinite;
         }
+
+        @keyframes splashAutoDismiss {
+            0%, 72% { opacity: 1; visibility: visible; pointer-events: auto; }
+            100% { opacity: 0; visibility: hidden; pointer-events: none; }
+        }
+        .splash-auto-hide {
+            animation: splashAutoDismiss 1.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
     </style>
 </head>
 <body class="ios-wallpaper flex flex-col justify-between relative select-none">
 
-    <!-- ЭКРАН ЗАГРУЗКИ -->
-    <div id="splash-screen" class="fixed inset-0 z-[100] ios-wallpaper flex flex-col items-center justify-center transition-opacity duration-300">
+    <!-- ЭКРАН ЗАГРУЗКИ (автоматически уходит через CSS даже при ошибках JS) -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] ios-wallpaper flex flex-col items-center justify-center splash-auto-hide">
         <div class="w-24 h-24 rounded-[28px] glass-panel flex items-center justify-center mb-4 splash-emblem" style="background: linear-gradient(145deg, rgba(255,59,48,0.45), rgba(255,255,255,0.08));">
             <span class="font-script text-5xl font-bold text-white drop-shadow">Terra</span>
         </div>
@@ -239,4 +247,1376 @@
             </div>
 
             <div>
-                <div class
+                <div class="flex items-center justify-between mb-3 px-0.5">
+                    <h2 class="text-base font-semibold text-white/95 tracking-tight">Быстрый доступ</h2>
+                    <button type="button" onclick="toggleModal('bookmarks-modal')" class="text-xs text-ios-muted hover:text-white flex items-center gap-1 transition">
+                        Избранное <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <div id="quick-pills" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <div class="space-y-3">
+                <h2 class="text-base font-semibold text-white/95 tracking-tight px-0.5">Встроенные возможности</h2>
+
+                <div onclick="toggleModal('ai-modal')" class="glass-convex hover:brightness-105 active:scale-[0.99] transition p-4 rounded-[28px] flex items-center gap-3.5 cursor-pointer relative overflow-hidden">
+                    <div class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 glass-convex-red">
+                        <span class="font-script text-2xl font-bold text-white drop-shadow">Terra</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-semibold text-white text-sm truncate">Terra AI — Рецепты и меню</h3>
+                            <span class="text-[11px] text-[#ff8a80] font-semibold shrink-0">Выпуклое стекло</span>
+                        </div>
+                        <p class="text-xs text-white/75 line-clamp-2 mt-1">
+                            Генерирует пошаговые рецепты с граммовками, составляет меню на дни и события и свободно общается.
+                        </p>
+                    </div>
+                </div>
+
+                <div onclick="focusUrlInput()" class="glass-concave hover:bg-white/[0.04] active:scale-[0.99] transition p-4 rounded-[28px] flex items-center gap-3.5 cursor-pointer relative overflow-hidden">
+                    <div class="w-16 h-16 rounded-2xl glass-dent flex items-center justify-center shrink-0">
+                        <i data-lucide="compass" class="w-7 h-7 text-[#ff8a80]"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-semibold text-white text-sm truncate">Внутренний просмотр и поиск</h3>
+                            <span class="text-[11px] text-[#ff9f0a] font-medium shrink-0">Вогнутое стекло</span>
+                        </div>
+                        <p class="text-xs text-ios-muted line-clamp-2 mt-1">
+                            Глубокая стеклянная выемка с внутренней тенью и бликами — открывайте запросы прямо внутри Terra.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВНУТРЕННИЙ РЕЖИМ ПРОСМОТРА И ПОИСКА -->
+        <div id="web-view" class="hidden fixed inset-x-3 top-[66px] bottom-[138px] glass-sheet rounded-[30px] overflow-hidden z-10 flex flex-col border border-white/15">
+            <div class="px-4 py-2.5 text-xs flex items-center justify-between border-b border-white/10 bg-white/[0.03] shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-[#30d158] shrink-0"></i>
+                    <span id="active-page-badge" class="truncate text-white/85 font-medium">Terra Внутреннее окно</span>
+                </div>
+                <button type="button" onclick="goHome()" class="text-[#ff6961] font-semibold shrink-0 ml-2 hover:underline">
+                    Домой
+                </button>
+            </div>
+
+            <div class="relative flex-1 w-full h-full overflow-y-auto no-scrollbar">
+                <div id="search-results-view" class="hidden p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between glass-pill px-4 py-2.5 rounded-2xl">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="search" class="w-4 h-4 text-[#ff6961] shrink-0"></i>
+                            <span id="search-query-display" class="text-sm font-semibold truncate">Поиск</span>
+                        </div>
+                        <span id="search-engine-badge" class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-white shrink-0">TERRA</span>
+                    </div>
+
+                    <div class="glass-panel p-4 rounded-3xl space-y-2 border border-[#ff3b30]/30">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-[#ff6961]">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ответ Terra AI
+                            </div>
+                            <span class="text-[10px] text-ios-muted">Готово</span>
+                        </div>
+                        <div id="search-ai-text" class="text-xs sm:text-sm text-white/90 leading-relaxed"></div>
+                    </div>
+
+                    <div id="search-links-container" class="space-y-2.5 pb-6"></div>
+                </div>
+
+                <div id="internal-page-view" class="hidden p-5 sm:p-6 min-h-full flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl glass-pill flex items-center justify-center text-[#ff6961] shrink-0">
+                                <i data-lucide="globe" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 id="internal-page-title" class="text-lg font-bold text-white truncate">Страница</h3>
+                                <p id="internal-page-domain" class="text-xs text-ios-muted truncate"></p>
+                            </div>
+                        </div>
+
+                        <div id="internal-page-summary" class="glass-panel p-4 rounded-2xl text-sm text-white/90 leading-relaxed"></div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="askAiAboutCurrentPage()" class="glass-pill hover:bg-ios-glassHover p-3.5 rounded-2xl text-left transition flex items-center gap-2.5">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-[#ff6961] shrink-0"></i>
+                                <span class="text-xs font-semibold text-white">Спросить Terra AI</span>
+                            </button>
+                            <button type="button" onclick="addCurrentToBookmarks()" class="glass-pill hover:bg-ios-glassHover p-3.5 rounded-2xl text-left transition flex items-center gap-2.5">
+                                <i data-lucide="star" class="w-4 h-4 text-[#ffd60a] shrink-0"></i>
+                                <span class="text-xs font-semibold text-white">В избранное</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="button" onclick="openQueryInInternalSearch()" class="w-full py-3.5 px-5 rounded-full text-white text-sm font-semibold transition flex items-center justify-center gap-2 border border-white/20" style="background: linear-gradient(145deg, rgba(255,59,48,0.8), rgba(255,105,97,0.45));">
+                            <i data-lucide="search" class="w-4 h-4"></i> Искать материалы по теме внутри Terra
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- НИЖНЯЯ СТЕКЛЯННАЯ ПАНЕЛЬ НАВИГАЦИИ И АДРЕСНАЯ СТРОКА -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 px-3 pt-2 flex flex-col items-center gap-2 pointer-events-none" style="padding-bottom: max(12px, env(safe-area-inset-bottom));">
+        <div class="glass-dock pointer-events-auto rounded-full p-1.5 flex items-center gap-1.5">
+            <button type="button" onclick="focusUrlInput()" class="text-white px-4 py-2 rounded-full flex items-center gap-2 font-semibold text-xs sm:text-sm active:scale-95 transition border border-white/20" style="background: linear-gradient(145deg, rgba(255,59,48,0.85), rgba(255,105,97,0.45));">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>Поиск</span>
+            </button>
+
+            <button type="button" onclick="reloadCurrent()" class="w-9 h-9 rounded-full glass-pill hover:bg-ios-glassHover active:scale-95 transition flex items-center justify-center text-white" title="Обновить">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" onclick="toggleModal('bookmarks-modal')" class="w-9 h-9 rounded-full glass-pill hover:bg-ios-glassHover active:scale-95 transition flex items-center justify-center text-white" title="Закладки">
+                <i data-lucide="star" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" onclick="toggleModal('downloads-modal')" class="w-9 h-9 rounded-full glass-pill hover:bg-ios-glassHover active:scale-95 transition flex items-center justify-center text-white relative" title="Загрузки">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span id="download-dot" class="hidden absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#ff3b30]"></span>
+            </button>
+        </div>
+
+        <div class="w-full max-w-xl glass-dock pointer-events-auto rounded-full px-3 py-2 flex items-center gap-2">
+            <button type="button" onclick="goBack()" id="btn-back" class="w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 transition flex items-center justify-center text-white shrink-0 disabled:opacity-30" title="Назад">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+
+            <form onsubmit="handleUrlSubmit(event)" class="flex-1 flex items-center min-w-0">
+                <i id="lock-icon" data-lucide="sparkles" class="w-3.5 h-3.5 text-[#30d158] mr-2 shrink-0 hidden"></i>
+                <input
+                    type="text"
+                    id="url-input"
+                    placeholder="Введите запрос или адрес..."
+                    autocomplete="off"
+                    class="w-full bg-transparent text-center focus:text-left text-sm font-medium text-white placeholder-ios-muted focus:outline-none truncate"
+                >
+            </form>
+
+            <button type="button" id="clear-url-btn" onclick="clearUrlInput()" class="hidden w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-ios-muted">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" onclick="toggleModal('page-options-modal')" class="w-8 h-8 rounded-full hover:bg-white/10 active:scale-90 transition flex items-center justify-center text-white shrink-0" title="Действия">
+                <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="w-full max-w-xl glass-dock pointer-events-auto rounded-full px-6 py-1.5 flex items-center justify-between text-white">
+            <button type="button" onclick="goHome()" class="p-1.5 rounded-full hover:bg-white/10 active:scale-90 transition" title="Домой">
+                <i data-lucide="home" class="w-5 h-5"></i>
+            </button>
+
+            <button type="button" onclick="toggleModal('ai-modal')" class="p-1.5 rounded-full hover:bg-white/10 active:scale-90 transition" title="Terra AI">
+                <div class="w-6 h-6 rounded-full border-[1.8px] border-white flex items-center justify-center">
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#ff3b30]"></div>
+                </div>
+            </button>
+
+            <button type="button" onclick="toggleModal('tabs-modal')" class="p-1.5 rounded-full hover:bg-white/10 active:scale-90 transition" title="Вкладки">
+                <div class="w-6 h-6 rounded-lg border-[1.8px] border-white flex items-center justify-center text-[11px] font-bold" id="tab-count-badge">
+                    1
+                </div>
+            </button>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНЫЕ ОКНА В СТИЛЕ IOS -->
+    <div id="tabs-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 max-h-[84vh] flex flex-col animate-sheet-up">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-bold">Вкладки</h3>
+                    <span id="modal-tab-count" class="glass-pill text-xs px-2.5 py-0.5 rounded-full text-ios-muted">1</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleIncognito()" class="px-3 py-1.5 rounded-full glass-pill text-xs font-medium flex items-center gap-1.5 hover:bg-ios-glassHover transition">
+                        <i data-lucide="glasses" class="w-3.5 h-3.5"></i> Инкогнито
+                    </button>
+                    <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="tabs-grid" class="grid grid-cols-2 gap-3 overflow-y-auto no-scrollbar pb-4 flex-1"></div>
+            <div class="pt-3 border-t border-white/10 flex gap-3">
+                <button type="button" onclick="createNewTab()" class="flex-1 py-3.5 rounded-full text-white font-semibold text-sm flex items-center justify-center gap-2 border border-white/20 transition" style="background: linear-gradient(145deg, rgba(255,59,48,0.85), rgba(255,105,97,0.45));">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Новая вкладка
+                </button>
+                <button type="button" onclick="closeAllTabs()" class="px-4 py-3.5 rounded-full glass-pill hover:bg-ios-glassHover text-ios-muted hover:text-white text-sm font-medium transition">
+                    Закрыть все
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookmarks-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 max-h-[80vh] flex flex-col animate-sheet-up">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="star" class="w-5 h-5 text-[#ffd60a]"></i> Избранное
+                </h3>
+                <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <button type="button" onclick="addCurrentToBookmarks()" class="w-full mb-4 py-3 px-4 rounded-2xl glass-pill hover:bg-ios-glassHover flex items-center justify-between text-sm transition">
+                <span class="flex items-center gap-2.5 font-medium">
+                    <i data-lucide="bookmark-plus" class="w-4 h-4 text-[#ff6961]"></i> Добавить текущую страницу
+                </span>
+                <span class="text-xs text-ios-muted">+ Сохранить</span>
+            </button>
+            <div id="bookmarks-list" class="space-y-2.5 overflow-y-auto no-scrollbar pb-4"></div>
+        </div>
+    </div>
+
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 max-h-[80vh] flex flex-col animate-sheet-up">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="clock" class="w-5 h-5 text-[#64d2ff]"></i> История
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearHistory()" class="text-xs text-[#ff6961] hover:underline px-2 py-1">Очистить</button>
+                    <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="history-list" class="space-y-2 overflow-y-auto no-scrollbar pb-4"></div>
+        </div>
+    </div>
+
+    <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 h-[85vh] flex flex-col animate-sheet-up">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center text-white border border-white/25" style="background: linear-gradient(145deg, rgba(255,59,48,0.85), rgba(255,159,10,0.45));">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold leading-none">Terra AI</h3>
+                        <span id="ai-mode-badge" class="text-[11px] text-ios-muted">Рецепты, меню и умный диалог</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="clearAiChat()" class="px-2.5 py-1.5 rounded-full glass-pill hover:bg-ios-glassHover text-[11px] text-ios-muted hover:text-white">
+                        Очистить
+                    </button>
+                    <button type="button" onclick="toggleAiKeyBox()" class="w-8 h-8 rounded-full glass-pill hover:bg-ios-glassHover flex items-center justify-center text-ios-muted hover:text-white" title="API ключ">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="ai-key-box" class="hidden mt-3 p-3 rounded-2xl glass-pill space-y-2 shrink-0">
+                <div class="text-[11px] text-ios-muted">Опциональный Gemini API ключ (работает и без него):</div>
+                <div class="flex gap-2">
+                    <input type="password" id="gemini-key-input" placeholder="AIza..." class="flex-1 bg-black/40 text-white text-xs px-3 py-2 rounded-xl border border-white/15 focus:outline-none">
+                    <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-2 rounded-xl bg-[#ff3b30] text-white text-xs font-semibold">Сохранить</button>
+                </div>
+            </div>
+
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto no-scrollbar py-4 space-y-3">
+                <div class="glass-panel p-3.5 rounded-2xl rounded-tl-sm text-sm text-white/95 max-w-[92%]">
+                    Привет! Я <b>Terra AI</b>. Помогу придумать рецепт с граммовками из доступных продуктов, составить меню на дни или событие и пообщаться на любые темы.
+                </div>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto no-scrollbar py-2 shrink-0">
+                <button type="button" onclick="sendQuickAiPrompt('Придумай рецепт с граммовками из курицы, томатов и сыра')" class="shrink-0 text-xs glass-pill hover:bg-ios-glassHover px-3 py-1.5 rounded-full text-white/90 transition">Рецепт из продуктов</button>
+                <button type="button" onclick="sendQuickAiPrompt('Составь сбалансированное меню на 5 дней (обеды)')" class="shrink-0 text-xs glass-pill hover:bg-ios-glassHover px-3 py-1.5 rounded-full text-white/90 transition">Меню на 5 дней</button>
+                <button type="button" onclick="sendQuickAiPrompt('Составь меню для романтического ужина на двоих')" class="shrink-0 text-xs glass-pill hover:bg-ios-glassHover px-3 py-1.5 rounded-full text-white/90 transition">Ужин на двоих</button>
+                <button type="button" onclick="sendQuickAiPrompt('Посоветуй блюдо в стиле Terra Pizza: что-то острое и сытное')" class="shrink-0 text-xs glass-pill hover:bg-ios-glassHover px-3 py-1.5 rounded-full text-white/90 transition">Идеи пиццы и закусок</button>
+            </div>
+
+            <form onsubmit="handleAiSubmit(event)" class="pt-2 flex items-center gap-2 shrink-0">
+                <input
+                    type="text"
+                    id="ai-input"
+                    placeholder="Напишите запрос, продукты или задачу по меню..."
+                    autocomplete="off"
+                    class="flex-1 glass-pill text-white placeholder-ios-muted text-sm px-4 py-3 rounded-full focus:outline-none"
+                >
+                <button type="submit" class="w-11 h-11 rounded-full active:scale-95 transition flex items-center justify-center text-white shrink-0 border border-white/25" style="background: linear-gradient(145deg, rgba(255,59,48,0.88), rgba(255,105,97,0.48));">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="menu-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 animate-sheet-up space-y-4">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto"></div>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="font-script text-3xl font-bold text-white">Terra</span>
+                    <span class="text-xs text-[#ff6961] glass-pill px-2.5 py-0.5 rounded-full font-semibold">iOS Glass</span>
+                </div>
+                <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="toggleSetting('adblock')" class="p-3.5 rounded-2xl glass-pill flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="shield" class="w-5 h-5 text-[#30d158]"></i>
+                        <div class="text-left">
+                            <div class="text-xs font-semibold">Terra Shield</div>
+                            <div class="text-[10px] text-[#30d158]" id="adblock-status">Включен (142)</div>
+                        </div>
+                    </div>
+                </button>
+
+                <button type="button" onclick="toggleIncognito(); closeAllModals();" class="p-3.5 rounded-2xl glass-pill flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="glasses" class="w-5 h-5 text-[#ff6961]"></i>
+                        <div class="text-left">
+                            <div class="text-xs font-semibold">Инкогнито</div>
+                            <div class="text-[10px] text-ios-muted" id="incognito-menu-status">Выключен</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="glass-panel p-3.5 rounded-2xl space-y-2.5">
+                <div class="text-xs font-semibold text-ios-muted">Поисковая система</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="setSearchEngine('google')" data-engine="google" class="engine-btn py-2 rounded-xl text-xs font-semibold bg-[#ff3b30] text-white transition">Google</button>
+                    <button type="button" onclick="setSearchEngine('yandex')" data-engine="yandex" class="engine-btn py-2 rounded-xl text-xs font-medium glass-pill text-ios-muted hover:text-white transition">Яндекс</button>
+                    <button type="button" onclick="setSearchEngine('duckduckgo')" data-engine="duckduckgo" class="engine-btn py-2 rounded-xl text-xs font-medium glass-pill text-ios-muted hover:text-white transition">DuckDuckGo</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 pt-1">
+                <button type="button" onclick="toggleModal('history-modal')" class="py-3 rounded-2xl glass-pill hover:bg-ios-glassHover flex flex-col items-center gap-1.5 text-[11px]">
+                    <i data-lucide="clock" class="w-4 h-4 text-white"></i> История
+                </button>
+                <button type="button" onclick="toggleModal('downloads-modal')" class="py-3 rounded-2xl glass-pill hover:bg-ios-glassHover flex flex-col items-center gap-1.5 text-[11px]">
+                    <i data-lucide="download" class="w-4 h-4 text-white"></i> Файлы
+                </button>
+                <button type="button" onclick="copyCurrentQueryOrTitle(); closeAllModals();" class="py-3 rounded-2xl glass-pill hover:bg-ios-glassHover flex flex-col items-center gap-1.5 text-[11px]">
+                    <i data-lucide="copy" class="w-4 h-4 text-white"></i> Копировать
+                </button>
+                <button type="button" onclick="toggleModal('ai-modal')" class="py-3 rounded-2xl glass-pill hover:bg-ios-glassHover flex flex-col items-center gap-1.5 text-[11px]">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-[#ff6961]"></i> Terra AI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="downloads-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 max-h-[80vh] flex flex-col animate-sheet-up">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="download" class="w-5 h-5 text-[#64d2ff]"></i> Заметки и файлы
+                </h3>
+                <button type="button" onclick="closeAllModals()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <button type="button" onclick="saveCurrentViewNote()" class="w-full mb-4 py-3 px-4 rounded-2xl glass-pill hover:bg-ios-glassHover flex items-center justify-between text-sm transition">
+                <span class="flex items-center gap-2.5 font-medium">
+                    <i data-lucide="bookmark-plus" class="w-4 h-4 text-[#ff6961]"></i> Сохранить текущий экран в список
+                </span>
+                <span class="text-xs text-ios-muted">Запись</span>
+            </button>
+            <div id="downloads-list" class="space-y-2.5 overflow-y-auto no-scrollbar pb-4"></div>
+        </div>
+    </div>
+
+    <div id="page-options-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex flex-col justify-end" onclick="if(event.target===this) closeAllModals()">
+        <div class="glass-sheet rounded-t-[34px] p-5 animate-sheet-up space-y-2">
+            <div class="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3"></div>
+            <button type="button" onclick="reloadCurrent(); closeAllModals();" class="w-full p-3.5 rounded-2xl hover:bg-ios-glassHover flex items-center gap-3 text-sm transition">
+                <i data-lucide="rotate-cw" class="w-4 h-4 text-[#ff6961]"></i> Обновить экран
+            </button>
+            <button type="button" onclick="addCurrentToBookmarks(); closeAllModals();" class="w-full p-3.5 rounded-2xl hover:bg-ios-glassHover flex items-center gap-3 text-sm transition">
+                <i data-lucide="star" class="w-4 h-4 text-[#ffd60a]"></i> Добавить в избранное
+            </button>
+            <button type="button" onclick="toggleModal('ai-modal')" class="w-full p-3.5 rounded-2xl hover:bg-ios-glassHover flex items-center gap-3 text-sm transition">
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#ff6961]"></i> Открыть Terra AI
+            </button>
+            <button type="button" onclick="createNewTab()" class="w-full p-3.5 rounded-2xl hover:bg-ios-glassHover flex items-center gap-3 text-sm transition">
+                <i data-lucide="plus-square" class="w-4 h-4 text-[#64d2ff]"></i> Новая вкладка
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] glass-dock text-white text-xs font-medium px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-opacity duration-300">
+        Готово
+    </div>
+
+    <script>
+        const state = {
+            tabs: [{ id: 1, title: 'Главная', mode: 'home', query: '', history: [{ mode: 'home', title: 'Главная', query: '' }], historyIndex: 0 }],
+            activeTabId: 1,
+            bookmarks: [
+                { title: 'Рецепты с граммовками', topic: 'рецепт с граммовками из курицы, томатов и сыра', icon: 'utensils', tint: 'from-[#ff3b30]/50 to-[#ff9f0a]/25' },
+                { title: 'Меню на 5 дней', topic: 'составь меню на 5 дней обеды', icon: 'calendar', tint: 'from-[#0a84ff]/50 to-[#5e5ce6]/25' },
+                { title: 'Ужин на двоих', topic: 'меню для романтического ужина на двоих', icon: 'heart', tint: 'from-[#bf5af2]/50 to-[#ff375f]/25' },
+                { title: 'Полезные советы', topic: 'полезные советы на каждый день', icon: 'sparkles', tint: 'from-[#30d158]/45 to-[#64d2ff]/25' }
+            ],
+            history: [],
+            downloads: [
+                { name: 'Меню_на_неделю.txt', size: '12 KB', time: 'Сегодня', icon: 'file-text' },
+                { name: 'Рецепты_Terra_AI.txt', size: '24 KB', time: 'Вчера', icon: 'book-open' }
+            ],
+            incognito: false,
+            adblock: true,
+            blockedCount: 142,
+            searchEngine: 'google',
+            aiChatHistory: [],
+            lastAiContext: null,
+            customApiKey: (() => {
+                try { return localStorage.getItem('terra_gemini_key') || ''; } catch (e) { return ''; }
+            })()
+        };
+
+        function getActiveTab() {
+            return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2100);
+        }
+
+        function triggerLoadingBar() {
+            const bar = document.getElementById('loading-bar');
+            if (!bar) return;
+            bar.classList.remove('progress-run');
+            void bar.offsetWidth;
+            bar.classList.add('progress-run');
+        }
+
+        function refreshIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {}
+        }
+
+        function escapeSingleQuotes(str) {
+            return String(str || '').replace(/['"\\<>]/g, '');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function capitalizeFirst(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function pushTabStep(tab, step) {
+            const current = tab.history[tab.historyIndex];
+            if (!current || current.mode !== step.mode || current.query !== step.query) {
+                tab.history = tab.history.slice(0, tab.historyIndex + 1);
+                tab.history.push(step);
+                tab.historyIndex = tab.history.length - 1;
+            }
+            tab.mode = step.mode;
+            tab.title = step.title;
+            tab.query = step.query;
+        }
+
+        function openTopicInsideTerra(topicOrUrl, customTitle = null) {
+            try {
+                const raw = String(topicOrUrl || '').trim();
+                if (!raw) return;
+
+                let cleanQuery = raw;
+                if (/^https?:\/\//i.test(raw)) {
+                    try {
+                        const u = new URL(raw);
+                        cleanQuery = u.searchParams.get('q') || u.searchParams.get('text') || u.searchParams.get('search') || u.hostname.replace(/^www\./, '');
+                    } catch (e) {
+                        cleanQuery = raw;
+                    }
+                }
+
+                const title = customTitle || cleanQuery;
+                triggerLoadingBar();
+                const tab = getActiveTab();
+                pushTabStep(tab, { mode: 'search', title, query: cleanQuery });
+
+                if (!state.incognito) {
+                    state.history.unshift({
+                        title,
+                        query: cleanQuery,
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    });
+                    if (state.history.length > 50) state.history.pop();
+                }
+
+                renderAppState();
+                renderSearchView(cleanQuery);
+            } catch (err) {
+                showToast('Не удалось открыть запрос');
+            }
+        }
+
+        function openInternalCard(title, topicQuery) {
+            triggerLoadingBar();
+            const tab = getActiveTab();
+            pushTabStep(tab, { mode: 'card', title, query: topicQuery || title });
+            renderAppState();
+            renderInternalCardView(title, topicQuery || title);
+        }
+
+        function renderSearchView(query) {
+            const qDisplay = document.getElementById('search-query-display');
+            const engineBadge = document.getElementById('search-engine-badge');
+            const aiTextEl = document.getElementById('search-ai-text');
+            const linksContainer = document.getElementById('search-links-container');
+
+            if (qDisplay) qDisplay.textContent = query;
+            if (engineBadge) engineBadge.textContent = state.searchEngine.toUpperCase();
+            if (aiTextEl) aiTextEl.innerHTML = buildLocalSmartAnswer(query);
+
+            const suggestions = [
+                {
+                    title: `Рецепт с граммовками: ${query}`,
+                    tag: 'Рецепт',
+                    desc: 'Открыть подробный рецепт с ингредиентами и шагами приготовления в Terra AI.',
+                    action: `closeAllModals(); toggleModal('ai-modal'); sendQuickAiPrompt('Составь подробный рецепт с граммовками: ${escapeSingleQuotes(query)}');`
+                },
+                {
+                    title: `Идеи меню по теме «${query}»`,
+                    tag: 'Меню',
+                    desc: 'Подобрать сочетания блюд и порций под ваш запрос в Terra AI.',
+                    action: `closeAllModals(); toggleModal('ai-modal'); sendQuickAiPrompt('Составь меню и идеи блюд по теме: ${escapeSingleQuotes(query)}');`
+                },
+                {
+                    title: `Подробный разбор: ${query}`,
+                    tag: 'Обзор',
+                    desc: 'Открыть внутреннюю карточку с ключевыми тезисами прямо в Terra.',
+                    action: `openInternalCard('${escapeSingleQuotes(query)}', '${escapeSingleQuotes(query)}');`
+                }
+            ];
+
+            if (linksContainer) {
+                linksContainer.innerHTML = suggestions.map(item => `
+                    <div onclick="${item.action}" class="cursor-pointer glass-panel hover:bg-ios-glassHover p-4 rounded-2xl transition space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-ios-muted">Внутри Terra</span>
+                            <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-white">${escapeHtml(item.tag)}</span>
+                        </div>
+                        <div class="text-sm font-semibold text-white">${escapeHtml(item.title)}</div>
+                        <div class="text-xs text-ios-muted leading-relaxed">${escapeHtml(item.desc)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderInternalCardView(title, topicQuery) {
+            const titleEl = document.getElementById('internal-page-title');
+            const domainEl = document.getElementById('internal-page-domain');
+            const summaryEl = document.getElementById('internal-page-summary');
+
+            if (titleEl) titleEl.textContent = title;
+            if (domainEl) domainEl.textContent = 'Terra Внутренний просмотр';
+            if (summaryEl) summaryEl.innerHTML = buildLocalSmartAnswer(topicQuery);
+        }
+
+        function askAiAboutCurrentPage() {
+            const tab = getActiveTab();
+            const q = tab.query || tab.title || 'этот запрос';
+            toggleModal('ai-modal');
+            sendQuickAiPrompt(`Расскажи подробно и дай практические идеи по теме: ${q}`);
+        }
+
+        function openQueryInInternalSearch() {
+            const tab = getActiveTab();
+            openTopicInsideTerra(tab.query || tab.title || 'поиск');
+        }
+
+        function handleUrlSubmit(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            const input = document.getElementById('url-input');
+            const query = (input && input.value ? input.value : '').trim();
+            if (!query) return;
+            if (input && input.blur) input.blur();
+            openTopicInsideTerra(query);
+        }
+
+        function goHome() {
+            const tab = getActiveTab();
+            pushTabStep(tab, { mode: 'home', title: 'Главная', query: '' });
+            renderAppState();
+        }
+
+        function goBack() {
+            const tab = getActiveTab();
+            if (tab.historyIndex > 0) {
+                tab.historyIndex--;
+                const prev = tab.history[tab.historyIndex] || { mode: 'home', title: 'Главная', query: '' };
+                tab.mode = prev.mode;
+                tab.title = prev.title;
+                tab.query = prev.query;
+                renderAppState();
+                if (prev.mode === 'search' && prev.query) renderSearchView(prev.query);
+                if (prev.mode === 'card') renderInternalCardView(prev.title, prev.query);
+            } else if (tab.mode !== 'home') {
+                goHome();
+            }
+        }
+
+        function reloadCurrent() {
+            const tab = getActiveTab();
+            triggerLoadingBar();
+            if (tab.mode === 'search' && tab.query) {
+                renderSearchView(tab.query);
+                showToast('Результаты обновлены');
+            } else if (tab.mode === 'card') {
+                renderInternalCardView(tab.title, tab.query);
+                showToast('Карточка обновлена');
+            } else {
+                renderAppState();
+                showToast('Главная обновлена');
+            }
+        }
+
+        function focusUrlInput() {
+            const input = document.getElementById('url-input');
+            if (!input) return;
+            input.focus();
+            input.select();
+        }
+
+        function clearUrlInput() {
+            const input = document.getElementById('url-input');
+            if (!input) return;
+            input.value = '';
+            input.focus();
+            const clearBtn = document.getElementById('clear-url-btn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+        }
+
+        function renderAppState() {
+            const tab = getActiveTab();
+            const homeView = document.getElementById('home-view');
+            const webView = document.getElementById('web-view');
+            const searchResultsView = document.getElementById('search-results-view');
+            const internalPageView = document.getElementById('internal-page-view');
+            const urlInput = document.getElementById('url-input');
+            const lockIcon = document.getElementById('lock-icon');
+            const btnBack = document.getElementById('btn-back');
+            const badgeText = document.getElementById('active-page-badge');
+
+            const tabBadge = document.getElementById('tab-count-badge');
+            const modalTabBadge = document.getElementById('modal-tab-count');
+            if (tabBadge) tabBadge.textContent = state.tabs.length;
+            if (modalTabBadge) modalTabBadge.textContent = state.tabs.length;
+            if (btnBack) btnBack.disabled = (tab.historyIndex <= 0 && tab.mode === 'home');
+
+            if (tab.mode === 'home') {
+                if (homeView) homeView.classList.remove('hidden');
+                if (webView) webView.classList.add('hidden');
+                if (searchResultsView) searchResultsView.classList.add('hidden');
+                if (internalPageView) internalPageView.classList.add('hidden');
+                if (urlInput) urlInput.value = '';
+                if (lockIcon) lockIcon.classList.add('hidden');
+            } else if (tab.mode === 'search') {
+                if (homeView) homeView.classList.add('hidden');
+                if (webView) webView.classList.remove('hidden');
+                if (searchResultsView) searchResultsView.classList.remove('hidden');
+                if (internalPageView) internalPageView.classList.add('hidden');
+                if (urlInput) urlInput.value = tab.query || tab.title;
+                if (lockIcon) lockIcon.classList.remove('hidden');
+                if (badgeText) badgeText.textContent = `Поиск • ${tab.title}`;
+            } else {
+                if (homeView) homeView.classList.add('hidden');
+                if (webView) webView.classList.remove('hidden');
+                if (searchResultsView) searchResultsView.classList.add('hidden');
+                if (internalPageView) internalPageView.classList.remove('hidden');
+                if (urlInput) urlInput.value = tab.title;
+                if (lockIcon) lockIcon.classList.remove('hidden');
+                if (badgeText) badgeText.textContent = `Terra • ${tab.title}`;
+            }
+
+            renderQuickPills();
+            renderBookmarks();
+            renderHistory();
+            renderTabs();
+            refreshIcons();
+        }
+
+        function renderQuickPills() {
+            const el = document.getElementById('quick-pills');
+            if (!el) return;
+            el.innerHTML = state.bookmarks.map(b => `
+                <button type="button" onclick="openTopicInsideTerra('${escapeSingleQuotes(b.topic)}', '${escapeSingleQuotes(b.title)}')" class="shrink-0 glass-pill hover:bg-ios-glassHover active:scale-95 transition pl-2 pr-4 py-2 rounded-full flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br ${b.tint || 'from-[#ff3b30]/50 to-[#ff9f0a]/25'} border border-white/20 flex items-center justify-center text-white">
+                        <i data-lucide="${b.icon || 'sparkles'}" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-xs font-medium text-white">${escapeHtml(b.title)}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderBookmarks() {
+            const el = document.getElementById('bookmarks-list');
+            if (!el) return;
+            el.innerHTML = state.bookmarks.map((b, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-2xl glass-pill hover:bg-ios-glassHover transition">
+                    <div onclick="openTopicInsideTerra('${escapeSingleQuotes(b.topic)}', '${escapeSingleQuotes(b.title)}'); closeAllModals();" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${b.tint || 'from-[#ff3b30]/50 to-[#ff9f0a]/25'} border border-white/15 flex items-center justify-center text-white shrink-0">
+                            <i data-lucide="${b.icon || 'star'}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="truncate">
+                            <div class="text-sm font-semibold text-white truncate">${escapeHtml(b.title)}</div>
+                            <div class="text-xs text-ios-muted truncate">${escapeHtml(b.topic)}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeBookmark(${idx})" class="p-2 text-ios-muted hover:text-[#ff6961] transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addCurrentToBookmarks() {
+            const tab = getActiveTab();
+            if (tab.mode === 'home') {
+                showToast('Откройте запрос или карточку для сохранения');
+                return;
+            }
+            const topic = tab.query || tab.title;
+            if (state.bookmarks.some(b => b.topic === topic)) {
+                showToast('Уже в избранном');
+                return;
+            }
+            state.bookmarks.unshift({
+                title: tab.title,
+                topic,
+                icon: 'star',
+                tint: 'from-[#ffd60a]/45 to-[#ff9f0a]/25'
+            });
+            renderQuickPills();
+            renderBookmarks();
+            refreshIcons();
+            showToast('Добавлено в избранное');
+        }
+
+        function removeBookmark(index) {
+            state.bookmarks.splice(index, 1);
+            renderQuickPills();
+            renderBookmarks();
+            refreshIcons();
+            showToast('Удалено из избранного');
+        }
+
+        function renderTabs() {
+            const el = document.getElementById('tabs-grid');
+            if (!el) return;
+            el.innerHTML = state.tabs.map(t => {
+                const isActive = t.id === state.activeTabId;
+                return `
+                    <div onclick="switchTab(${t.id})" class="relative rounded-2xl p-3.5 h-32 flex flex-col justify-between cursor-pointer transition ${isActive ? 'glass-panel border-[#ff6961]/70' : 'glass-pill hover:bg-ios-glassHover'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold truncate text-white">${escapeHtml(t.title)}</span>
+                            <button type="button" onclick="event.stopPropagation(); closeTab(${t.id})" class="w-6 h-6 rounded-full bg-black/35 hover:bg-[#ff3b30] flex items-center justify-center text-white shrink-0 transition">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="flex flex-col items-center justify-center my-auto opacity-85">
+                            <span class="font-script text-2xl text-white">Terra</span>
+                        </div>
+                        <div class="text-[10px] text-ios-muted truncate">${escapeHtml(t.mode === 'home' ? 'Стеклянная главная' : (t.query || t.title))}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function createNewTab() {
+            const newId = Date.now();
+            state.tabs.push({
+                id: newId,
+                title: 'Главная',
+                mode: 'home',
+                query: '',
+                history: [{ mode: 'home', title: 'Главная', query: '' }],
+                historyIndex: 0
+            });
+            state.activeTabId = newId;
+            closeAllModals();
+            renderAppState();
+        }
+
+        function switchTab(id) {
+            state.activeTabId = id;
+            closeAllModals();
+            renderAppState();
+        }
+
+        function closeTab(id) {
+            if (state.tabs.length === 1) {
+                goHome();
+                closeAllModals();
+                return;
+            }
+            const idx = state.tabs.findIndex(t => t.id === id);
+            state.tabs = state.tabs.filter(t => t.id !== id);
+            if (state.activeTabId === id) {
+                state.activeTabId = state.tabs[Math.max(0, idx - 1)].id;
+            }
+            renderAppState();
+        }
+
+        function closeAllTabs() {
+            state.tabs = [{
+                id: Date.now(),
+                title: 'Главная',
+                mode: 'home',
+                query: '',
+                history: [{ mode: 'home', title: 'Главная', query: '' }],
+                historyIndex: 0
+            }];
+            state.activeTabId = state.tabs[0].id;
+            closeAllModals();
+            renderAppState();
+            showToast('Все вкладки закрыты');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (!list) return;
+            if (state.history.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-xs text-ios-muted">История пока пуста</div>`;
+                return;
+            }
+            list.innerHTML = state.history.map(item => `
+                <div onclick="openTopicInsideTerra('${escapeSingleQuotes(item.query)}', '${escapeSingleQuotes(item.title)}'); closeAllModals();" class="flex items-center justify-between p-3 rounded-2xl glass-pill hover:bg-ios-glassHover cursor-pointer transition">
+                    <div class="min-w-0 pr-3">
+                        <div class="text-sm font-medium text-white truncate">${escapeHtml(item.title)}</div>
+                        <div class="text-xs text-ios-muted truncate">${escapeHtml(item.query)}</div>
+                    </div>
+                    <span class="text-[11px] text-ios-muted shrink-0">${escapeHtml(item.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            state.history = [];
+            renderHistory();
+            showToast('История очищена');
+        }
+
+        function toggleAiKeyBox() {
+            const box = document.getElementById('ai-key-box');
+            const input = document.getElementById('gemini-key-input');
+            if (!box || !input) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                input.value = state.customApiKey || '';
+                input.focus();
+            }
+        }
+
+        function saveGeminiApiKey() {
+            const input = document.getElementById('gemini-key-input');
+            const key = input ? input.value.trim() : '';
+            state.customApiKey = key;
+            try {
+                if (key) localStorage.setItem('terra_gemini_key', key);
+                else localStorage.removeItem('terra_gemini_key');
+            } catch (e) {}
+            const box = document.getElementById('ai-key-box');
+            if (box) box.classList.add('hidden');
+            updateAiModeBadge();
+            showToast(key ? 'Ключ сохранён' : 'Ключ удалён');
+        }
+
+        function updateAiModeBadge() {
+            const badge = document.getElementById('ai-mode-badge');
+            if (badge) {
+                badge.textContent = state.customApiKey
+                    ? 'Gemini API подключён • Рецепты и меню'
+                    : 'Рецепты, меню и умный диалог';
+            }
+        }
+
+        function clearAiChat() {
+            state.aiChatHistory = [];
+            state.lastAiContext = null;
+            const container = document.getElementById('ai-chat-messages');
+            if (!container) return;
+            container.innerHTML = `
+                <div class="glass-panel p-3.5 rounded-2xl rounded-tl-sm text-sm text-white/95 max-w-[92%]">
+                    Чат очищен. Напишите продукты для рецепта, задачу по составлению меню или просто задайте любой вопрос!
+                </div>
+            `;
+        }
+
+        function extractIngredientsFromPrompt(lowerPrompt) {
+            const knownFoods = [
+                'курица', 'куриное филе', 'курицы', 'индейка', 'говядина', 'свинина', 'лосось', 'креветки', 'кальмар', 'рыба',
+                'сыр', 'моцарелла', 'пармезан', 'сливки', 'сливочный сыр', 'яйца', 'томаты', 'помидоры', 'авокадо', 'грибы',
+                'шампиньоны', 'картофель', 'рис', 'макароны', 'паста', 'шпинат', 'зелень', 'чеснок', 'лук', 'тыква', 'брокколи', 'творог'
+            ];
+
+            const found = [];
+            for (const food of knownFoods) {
+                if (lowerPrompt.includes(food)) {
+                    const normalized = food === 'курицы' ? 'куриное филе' : (food === 'помидоры' ? 'томаты' : food);
+                    if (!found.includes(normalized)) found.push(normalized);
+                }
+            }
+            if (found.length > 0) return found;
+
+            const afterIz = lowerPrompt.split(/\bиз\b/i)[1];
+            if (afterIz) {
+                const cleaned = afterIz
+                    .replace(/продуктов|ингредиентов|холодильника|на ужин|на обед|на завтрак|с девушкой|романтический ужин/gi, '')
+                    .split(/,| и |\+|\./i)
+                    .map(s => s.replace(/^(мне|нам|чуть|немного|свежего|свежей|свежих)\s+/i, '').trim())
+                    .filter(s => s.length > 2 && !/ужин|девушк|романт|блюд|рецепт/i.test(s));
+                if (cleaned.length > 0) return cleaned.slice(0, 4);
+            }
+            return [];
+        }
+
+        function buildMenuPlan(lowerPrompt) {
+            const isRomantic = /романт|свидан|вдвоем|вдвоём|девушк|парн/i.test(lowerPrompt);
+            const isBanquet = /банкет|праздник|день рожден|гост|фуршет|компан/i.test(lowerPrompt);
+            const isHealthy = /пп|похуден|легк|зож|диет|калор/i.test(lowerPrompt);
+
+            if (isRomantic) {
+                return `<b>Меню для романтического ужина на двоих</b><br><br>` +
+                    `<b>1. Закуска:</b> Брускетты с вялеными томатами, страчателлой и базиликом (2 порции по 110 г).<br>` +
+                    `<b>2. Основное блюдо:</b> Медальоны из куриного филе или лосося в сливочном соусе с запечённой спаржей / брокколи (2 порции по 290 г).<br>` +
+                    `<b>3. Десерт:</b> Панна-котта с ягодным кули или тирамису (2 порции по 130 г).<br>` +
+                    `<b>4. Напиток:</b> Домашний цитрусово-мятный лимонад или безалкогольный пряный пунш.<br><br>` +
+                    `Хотите, распишу подробный рецепт с граммовками для любого из этих блюд?`;
+            }
+
+            if (isBanquet) {
+                return `<b>Меню для праздника или компании</b><br><br>` +
+                    `<b>Холодные закуски:</b><br>• Сырная и мясная тарелка с виноградом, орехами и гриссини — 350 г<br>• Тарталетки с креветкой и сливочным сыром — 8 шт.<br><br>` +
+                    `<b>Салаты:</b><br>• Тёплый салат с ростбифом и печёными овощами — 450 г<br>• Лёгкий салат с авокадо, черри и цитрусовой заправкой — 450 г<br><br>` +
+                    `<b>Горячее:</b><br>• Ассорти пицц на тонком тесте (2 вида по 550 г)<br>• Томлёное мясо или куриные рулетики с зеленью и запечённый картофель<br><br>` +
+                    `Подскажите число гостей и любимые продукты — адаптирую порции и состав!`;
+            }
+
+            if (isHealthy) {
+                return `<b>Сбалансированное лёгкое меню на день</b><br><br>` +
+                    `<b>Завтрак:</b> Омлет или скрэмбл из 2 яиц с авокадо, зеленью и тостами (~390 ккал).<br>` +
+                    `<b>Обед:</b> Крем-суп из брокколи и тыквы + филе индейки с киноа или бурым рисом (~520 ккал).<br>` +
+                    `<b>Перекус:</b> Греческий йогурт с ягодами и горстью орехов (~180 ккал).<br>` +
+                    `<b>Ужин:</b> Запечённая рыба с овощами и лимонным соком (~410 ккал).<br><br>` +
+                    `Могу расписать граммовки для любого приёма пищи.`;
+            }
+
+            return `<b>Сбалансированное обеденное меню на 5 дней</b><br><br>` +
+                `<b>День 1:</b> Тыквенный крем-суп • Куриное филе в сливочно-грибном соусе с рисом • Свежий овощной салат.<br>` +
+                `<b>День 2:</b> Куриный бульон с лапшой • Паста с томатами, базиликом и сыром • Салат с зеленью.<br>` +
+                `<b>День 3:</b> Борщ со сметаной • Запечённая индейка с картофелем • Салат из капусты и огурцов.<br>` +
+                `<b>День 4:</b> Грибной суп • Рыба на пару или в духовке с брокколи • Салат с авокадо.<br>` +
+                `<b>День 5:</b> Томатный или овощной суп • Пицца на тонком тесте • Лёгкий салат с моцареллой и томатами.<br><br>` +
+                `Напишите, если нужно составить меню под конкретные продукты, бюджет или количество человек!`;
+        }
+
+        function buildDetailedRecipe(lowerPrompt) {
+            const isRomantic = /романт|свидан|вдвоем|вдвоём|девушк|парн/i.test(lowerPrompt);
+            const isQuick = /быстр|на скорую|за 15|за 20|прост/i.test(lowerPrompt);
+            const extracted = extractIngredientsFromPrompt(lowerPrompt);
+
+            const mainIng = extracted[0] || 'куриное филе';
+            const secondIng = extracted[1] || (isRomantic ? 'сливки 20%' : 'томаты');
+            const thirdIng = extracted[2] || (isRomantic ? 'сыр пармезан' : 'сыр моцарелла');
+
+            state.lastAiContext = { type: 'recipe', mainIng, secondIng, thirdIng };
+
+            const dishTitle = isRomantic
+                ? `Нежное ${mainIng} со ${secondIng} и ${thirdIng} для ужина вдвоём`
+                : `Рецепт: ${mainIng} с ${secondIng} и ${thirdIng}`;
+
+            const ingredientsList = [
+                `• ${capitalizeFirst(mainIng)} — 320 г`,
+                `• ${capitalizeFirst(secondIng)} — 150 г`,
+                `• ${capitalizeFirst(thirdIng)} — 90 г`,
+                `• Чеснок — 2 зубчика (8 г)`,
+                `• Масло оливковое или сливочное — 20 г`,
+                `• Соль, чёрный перец, любимые специи — по вкусу`,
+                `• Свежая зелень — 10 г`
+            ].join('<br>');
+
+            const steps = [
+                `1. <b>Подготовка (5 мин):</b> Нарежьте ${mainIng} аккуратными кусочками, обсушите, посолите и поперчите.`,
+                `2. <b>Обжарка (6 мин):</b> Разогрейте сковороду с маслом и обжарьте ${mainIng} до лёгкого румянца.`,
+                `3. <b>Соус и томление (7 мин):</b> Добавьте чеснок и ${secondIng}, убавьте огонь и томите под крышкой 5–7 минут.`,
+                `4. <b>Подача:</b> Добавьте ${thirdIng}, дайте расплавиться 1–2 минуты и посыпьте зеленью.`
+            ].join('<br>');
+
+            const note = isQuick
+                ? 'Совет: нарежьте ингредиенты помельче — блюдо будет готово примерно за 15–18 минут.'
+                : 'Выход: ~520 г (2 порции). Напишите, если нужно пересчитать граммовки на другое число порций.';
+
+            return `<b>${dishTitle}</b><br><br>` +
+                `<b>Ингредиенты (на 2 порции):</b><br>${ingredientsList}<br><br>` +
+                `<b>Приготовление:</b><br>${steps}<br><br>` +
+                `<span class="text-ios-muted text-xs">${note}</span>`;
+        }
+
+        function buildLocalSmartAnswer(prompt) {
+            const raw = prompt.trim();
+            const p = raw.toLowerCase();
+
+            if (state.lastAiContext && (/еще|ещё|друг|вариант|замен|пересчит|на\s+\d+\s+порц|подробн/i.test(p))) {
+                if (/на\s+(\d+)\s+порц/i.test(p)) {
+                    const count = parseInt(p.match(/на\s+(\d+)\s+порц/i)[1], 10) || 4;
+                    const factor = count / 2;
+                    const { mainIng, secondIng, thirdIng } = state.lastAiContext;
+                    return `<b>Пересчёт ингредиентов на ${count} порций:</b><br><br>` +
+                        `• ${capitalizeFirst(mainIng)} — ${Math.round(320 * factor)} г<br>` +
+                        `• ${capitalizeFirst(secondIng)} — ${Math.round(150 * factor)} г<br>` +
+                        `• ${capitalizeFirst(thirdIng)} — ${Math.round(90 * factor)} г<br>` +
+                        `• Масло — ${Math.round(20 * factor)} г<br>` +
+                        `• Чеснок, соль, специи и зелень — по вкусу.<br><br>` +
+                        `Готовьте по тем же шагам, обжаривая ${mainIng} порциями для равномерной корочки.`;
+                }
+                if (state.lastAiContext.type === 'menu') {
+                    return buildMenuPlan(p + ' праздник');
+                }
+            }
+
+            if (/^(привет|здравствуй|хай|добрый день|добрый вечер|как дела|кто ты|что ты умеешь)/i.test(p)) {
+                return `Привет! Я <b>Terra AI</b>. Свободно общаюсь, помогаю с рецептами и меню:<br><br>` +
+                    `• <b>Рецепты с граммовками</b> из продуктов, которые есть под рукой;<br>` +
+                    `• <b>Составление меню</b> (на несколько дней, ужин вдвоём, праздник или лёгкий рацион);<br>` +
+                    `• <b>Идеи блюд</b> и ответы на повседневные вопросы.<br><br>` +
+                    `Напишите, что хотите приготовить или какое меню составить!`;
+            }
+
+            if (/спасибо|благодар|круто|отлично|супер/i.test(p) && raw.length < 35) {
+                return `Всегда рад помочь! Если нужно изменить рецепт, пересчитать порции или составить новое меню — просто напишите.`;
+            }
+
+            if (/меню|рацион|бизнес-ланч|на неделю|на\s+\d+\s+дн|банкет|фуршет|завтрак.*обед.*ужин/i.test(p)) {
+                state.lastAiContext = { type: 'menu' };
+                return buildMenuPlan(p);
+            }
+
+            if (/terra pizza|терра пицца|пицц|острое и сытное|легкое и свежее/i.test(p)) {
+                const isSpicy = /остр|перц|халапень|чили|пикант/i.test(p);
+                const isLight = /легк|салат|морепродукт|кальмар|кревет|рыб|пп/i.test(p);
+
+                if (isSpicy) {
+                    return `<b>Острая пицца с халапеньо и пикантной колбаской</b><br><br>` +
+                        `Тонкое тесто, томатный соус, тянущаяся моцарелла, острый халапеньо и пряная мясная начинка — насыщенный вкус с приятной остротой.<br><br>` +
+                        `<button type="button" data-ai-prompt="Составь рецепт с граммовками для домашней острой пиццы с халапеньо" class="ai-inline-btn mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff3b30] text-white text-xs font-semibold">Домашний рецепт с граммовками</button>`;
+                }
+
+                if (isLight) {
+                    return `<b>Лёгкий салат с кальмаром, авокадо и свежей зеленью</b><br><br>` +
+                        `Нежный кальмар, спелый авокадо, хрустящий огурец, зелень и лёгкая цитрусово-масляная заправка — свежо и без тяжести.<br><br>` +
+                        `<button type="button" data-ai-prompt="Составь рецепт с граммовками для салата с кальмаром и авокадо" class="ai-inline-btn mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff3b30] text-white text-xs font-semibold">Рецепт с граммовками</button>`;
+                }
+
+                return `<b>Фирменная пицца на тонком тесте и свежий салат</b><br><br>` +
+                    `Хрустящее тесто, томатный соус, моцарелла и сбалансированная начинка в паре с лёгким салатом — отличный вариант для обеда или ужина.<br><br>` +
+                    `<button type="button" data-ai-prompt="Составь рецепт с граммовками для пиццы на тонком тесте с моцареллой и томатами" class="ai-inline-btn mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff3b30] text-white text-xs font-semibold">Рецепт теста и начинки</button>`;
+            }
+
+            if (/блюд|рецепт|приготов|поесть|ужин|завтрак|обед|сгенерир|придума|создай|из\s+|продуктов|ингредиент|куриц|мяс|рыб|сыр|овощ|паст|салат|суп|десерт|техкарт|граммов/i.test(p)) {
+                return buildDetailedRecipe(p);
+            }
+
+            return `Понял вас: «<b>${escapeHtml(raw)}</b>».<br><br>` +
+                `Уточните детали (например, продукты, количество порций или цель), чтобы я подготовил точный рецепт, меню или развёрнутый ответ.<br><br>` +
+                `<button type="button" onclick="closeAllModals(); openTopicInsideTerra('${escapeSingleQuotes(raw)}');" class="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff3b30] text-white text-xs font-semibold">Открыть подборку в Terra</button>`;
+        }
+
+        async function callGeminiWithRetry(userQuery, systemPrompt) {
+            const apiKey = state.customApiKey || "";
+            if (!apiKey) {
+                return buildLocalSmartAnswer(userQuery);
+            }
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const contents = state.aiChatHistory.slice(-10).map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+            }));
+            if (contents.length === 0 || contents[contents.length - 1].role !== 'user') {
+                contents.push({ role: 'user', parts: [{ text: userQuery }] });
+            }
+            const payload = {
+                contents,
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+            const delays = [800, 1600];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                    return text || buildLocalSmartAnswer(userQuery);
+                } catch (err) {
+                    if (attempt === delays.length) return buildLocalSmartAnswer(userQuery);
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+        }
+
+        async function handleAiSubmit(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('ai-input');
+            const prompt = input ? input.value.trim() : '';
+            if (!prompt) return;
+
+            input.value = '';
+            appendAiMessage(escapeHtml(prompt), 'user');
+            state.aiChatHistory.push({ role: 'user', text: prompt });
+            const loadingId = appendAiMessage('Terra AI печатает...', 'ai', true);
+
+            try {
+                const reply = await callGeminiWithRetry(
+                    prompt,
+                    "Ты — умный и дружелюбный ассистент Terra AI. Свободно общаешься с пользователем, разрабатываешь подробные рецепты с граммовками и пошаговым приготовлением и составляешь сбалансированное меню на русском языке."
+                );
+                const finalReply = reply || buildLocalSmartAnswer(prompt);
+                const plainTextForHistory = finalReply.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                state.aiChatHistory.push({ role: 'model', text: plainTextForHistory });
+                updateAiMessage(loadingId, finalReply);
+            } catch (err) {
+                updateAiMessage(loadingId, buildLocalSmartAnswer(prompt));
+            }
+        }
+
+        function sendQuickAiPrompt(text) {
+            const input = document.getElementById('ai-input');
+            if (!input) return;
+            input.value = text;
+            handleAiSubmit();
+        }
+
+        function openMenuHelper() {
+            toggleModal('ai-modal');
+            sendQuickAiPrompt('Составь сбалансированное меню на 5 дней (обеды)');
+        }
+
+        function appendAiMessage(text, sender, isLoading = false) {
+            const container = document.getElementById('ai-chat-messages');
+            if (!container) return '';
+            const id = 'msg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = sender === 'user'
+                ? 'bg-[#ff3b30] text-white p-3.5 rounded-2xl rounded-tr-sm text-sm max-w-[85%] ml-auto border border-white/15'
+                : `glass-panel text-white/95 p-3.5 rounded-2xl rounded-tl-sm text-sm max-w-[92%] ${isLoading ? 'animate-pulse text-ios-muted' : ''}`;
+            div.innerHTML = text.replace(/\n/g, '<br>');
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function updateAiMessage(id, newText) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('animate-pulse', 'text-ios-muted');
+                el.innerHTML = newText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+                const container = document.getElementById('ai-chat-messages');
+                if (container) container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function toggleModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            const isHidden = modal.classList.contains('hidden');
+            closeAllModals();
+            if (isHidden) {
+                modal.classList.remove('hidden');
+                refreshIcons();
+            }
+        }
+
+        function closeAllModals() {
+            ['tabs-modal', 'bookmarks-modal', 'history-modal', 'ai-modal', 'menu-modal', 'page-options-modal', 'downloads-modal']
+                .forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+        }
+
+        function renderDownloads() {
+            const list = document.getElementById('downloads-list');
+            if (!list) return;
+            list.innerHTML = state.downloads.map((d, idx) => `
+                <div class="flex items-center justify-between p-3 rounded-2xl glass-pill">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-white/10 text-[#64d2ff] flex items-center justify-center shrink-0">
+                            <i data-lucide="${d.icon || 'file'}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="truncate">
+                            <div class="text-sm font-semibold text-white truncate">${escapeHtml(d.name)}</div>
+                            <div class="text-xs text-ios-muted">${escapeHtml(d.size)} • ${escapeHtml(d.time)}</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="removeDownload(${idx})" class="p-2 text-ios-muted hover:text-[#ff6961] transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            refreshIcons();
+        }
+
+        function saveCurrentViewNote() {
+            const tab = getActiveTab();
+            const safeName = (tab.title || 'Terra_Запись').replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_') + '.txt';
+            state.downloads.unshift({ name: safeName, size: '8 KB', time: 'Только что', icon: 'file-text' });
+            const dot = document.getElementById('download-dot');
+            if (dot) dot.classList.remove('hidden');
+            renderDownloads();
+            showToast('Сохранено в список');
+        }
+
+        function removeDownload(idx) {
+            state.downloads.splice(idx, 1);
+            renderDownloads();
+            showToast('Удалено');
+        }
+
+        function toggleIncognito() {
+            state.incognito = !state.incognito;
+            const badge = document.getElementById('incognito-badge');
+            const menuStatus = document.getElementById('incognito-menu-status');
+            if (state.incognito) {
+                if (badge) badge.classList.remove('hidden');
+                if (menuStatus) {
+                    menuStatus.textContent = 'Активен';
+                    menuStatus.classList.add('text-[#ff6961]');
+                }
+                showToast('Режим Инкогнито включён');
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (menuStatus) {
+                    menuStatus.textContent = 'Выключен';
+                    menuStatus.classList.remove('text-[#ff6961]');
+                }
+                showToast('Обычный режим');
+            }
+        }
+
+        function toggleSetting(key) {
+            if (key === 'adblock') {
+                state.adblock = !state.adblock;
+                const status = document.getElementById('adblock-status');
+                if (status) {
+                    status.textContent = state.adblock ? `Включен (${state.blockedCount})` : 'Выключен';
+                    status.className = state.adblock ? 'text-[10px] text-[#30d158]' : 'text-[10px] text-ios-muted';
+                }
+                showToast(state.adblock ? 'Terra Shield включён' : 'Terra Shield выключен');
+            }
+        }
+
+        function setSearchEngine(engine) {
+            state.searchEngine = engine;
+            document.querySelectorAll('.engine-btn').forEach(btn => {
+                btn.className = btn.dataset.engine === engine
+                    ? 'engine-btn py-2 rounded-xl text-xs font-semibold bg-[#ff3b30] text-white transition'
+                    : 'engine-btn py-2 rounded-xl text-xs font-medium glass-pill text-ios-muted hover:text-white transition';
+            });
+            showToast(`Поисковик: ${engine.toUpperCase()}`);
+        }
+
+        function copyCurrentQueryOrTitle() {
+            const tab = getActiveTab();
+            const text = tab.query || tab.title || 'Terra';
+            try {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast('Текст скопирован');
+            } catch (e) {
+                showToast('Не удалось скопировать');
+            }
+        }
+
+        function hideSplashScreen() {
+            const splash = document.getElementById('splash-screen');
+            if (!splash) return;
+            splash.style.opacity = '0';
+            splash.style.visibility = 'hidden';
+            splash.style.pointerEvents = 'none';
+            setTimeout(() => {
+                if (splash.parentNode) splash.remove();
+            }, 300);
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.ai-inline-btn');
+            if (btn && btn.dataset.aiPrompt) {
+                toggleModal('ai-modal');
+                sendQuickAiPrompt(btn.dataset.aiPrompt);
+            }
+        });
+
+        const urlInputEl = document.getElementById('url-input');
+        if (urlInputEl) {
+            urlInputEl.addEventListener('input', (e) => {
+                const clearBtn = document.getElementById('clear-url-btn');
+                if (clearBtn) clearBtn.classList.toggle('hidden', e.target.value.length === 0);
+            });
+        }
+
+        function initTerraApp() {
+            try {
+                updateAiModeBadge();
+                renderAppState();
+                renderDownloads();
+                refreshIcons();
+            } catch (err) {
+                console.error(err);
+            }
+            setTimeout(hideSplashScreen, 700);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initTerraApp);
+        } else {
+            initTerraApp();
+        }
+
+        setTimeout(hideSplashScreen, 1300);
+    </script>
+</body>
+</html>
