@@ -37,6 +37,37 @@ jobs:
           npx cap add android
           npx cap copy android
 
+      - name: Set App Icon
+        run: |
+          if [ -f 29673.png ]; then
+            python3 -c "
+          try:
+              from PIL import Image
+          except ImportError:
+              import subprocess, sys
+              subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'pillow'])
+              from PIL import Image
+
+          img = Image.open('29673.png').convert('RGBA')
+          sizes = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          for folder, size in sizes.items():
+              out_dir = f'android/app/src/main/res/{folder}'
+              resized = img.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(f'{out_dir}/ic_launcher.png')
+              resized.save(f'{out_dir}/ic_launcher_round.png')
+              resized.save(f'{out_dir}/ic_launcher_foreground.png')
+              Image.new('RGBA', (size, size), (180, 28, 22, 255)).save(f'{out_dir}/ic_launcher_background.png')
+          "
+          else
+            echo "29673.png не найден"
+          fi
+
       - name: Build APK
         run: |
           cd android
@@ -48,3 +79,5 @@ jobs:
         with:
           name: Terra-Browser-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+env:
+  
