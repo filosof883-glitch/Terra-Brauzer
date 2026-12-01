@@ -27,9 +27,9 @@ cp index.html www/index.html
 elif [ -f terra_browser.html ]; then
 cp terra_browser.html www/index.html
 fi
-IMG_FILE=$(ls *.jpg *.jpeg *.png 2>/dev/null | head -n 1)
+IMG_FILE=$(ls *.jpg *.jpeg *.png 2>/dev/null | head -n 1 || true)
 if command -v convert >/dev/null 2>&1 && [ -n "$IMG_FILE" ]; then
-convert "$IMG_FILE" -gravity center -crop 72%x72%+0+0 +repage -resize 1024x1024! assets/icon.png
+convert "$IMG_FILE" -gravity center -crop 72%x72%+0+0 +repage -resize 1024x1024! assets/icon.png || cp "$IMG_FILE" assets/icon.png
 elif [ -n "$IMG_FILE" ]; then
 cp "$IMG_FILE" assets/icon.png
 fi
@@ -42,7 +42,7 @@ npx cap init Terra com.terra.browser --web-dir=www
 npx cap add android
 npx cap copy android
 if [ -f assets/icon.png ]; then
-npx capacitor-assets generate --android
+npx capacitor-assets generate --android || true
 fi
 ​- name: Build debug APK
 run: |
