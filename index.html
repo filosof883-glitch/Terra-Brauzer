@@ -9,7 +9,6 @@
     :root {
       --bg-dark: #09080f;
       --accent: #e11d48;
-      --accent-soft: rgba(225, 29, 72, 0.22);
     }
 
     * {
@@ -71,7 +70,7 @@
       id="menuBtn"
       type="button"
       class="w-10 h-10 rounded-full glass-convex flex items-center justify-center text-white active:scale-95 transition"
-      aria-label="Меню и история"
+      aria-label="История"
     >
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -98,7 +97,7 @@
     </button>
   </header>
 
-  <!-- Основная область: Главный экран или Веб-вью -->
+  <!-- Основная область -->
   <main class="relative flex-1 min-h-0 px-3 pb-2">
 
     <!-- Главный экран Terra -->
@@ -118,7 +117,7 @@
           ПРОСТРАНСТВО<br />ПОИСКА И AI
         </h1>
         <p class="text-sm text-slate-300 mb-4">
-          Введите адрес сайта или поисковый запрос в строке снизу — всё открывается в браузере.
+          Введите адрес сайта или запрос — переход откроется напрямую в браузере.
         </p>
 
         <div class="flex flex-wrap gap-2">
@@ -180,7 +179,7 @@
           <button id="closeAiBtn" type="button" class="text-xs text-slate-300">Закрыть</button>
         </div>
         <p class="text-xs text-slate-300">
-          Напиши запрос, и Terra AI откроет поиск или подскажет идею.
+          Напиши запрос, и Terra откроет поиск по нему.
         </p>
         <div class="flex gap-2">
           <input
@@ -201,31 +200,7 @@
       </div>
     </section>
 
-    <!-- Режим просмотра сайтов -->
-    <section id="browserView" class="hidden h-full flex flex-col glass-concave rounded-3xl overflow-hidden">
-      <div class="px-3 py-2 bg-black/50 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
-        <span id="currentUrlLabel" class="truncate text-slate-300 flex-1">about:blank</span>
-        <button
-          id="openExternalBtn"
-          type="button"
-          class="shrink-0 px-2.5 py-1 rounded-xl bg-white/10 text-white font-medium active:scale-95 transition"
-        >
-          Внешний
-        </button>
-      </div>
-
-      <div class="relative flex-1 min-h-0 bg-white">
-        <iframe
-          id="webFrame"
-          src="about:blank"
-          class="w-full h-full border-0"
-          allow="fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture"
-          referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-      </div>
-    </section>
-
-    <!-- Выдвижное меню истории и закладок -->
+    <!-- Выдвижное меню истории -->
     <aside id="drawerPanel" class="hidden absolute inset-1 z-30 glass-convex rounded-3xl p-4 flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <span class="text-sm font-bold text-white">История переходов</span>
@@ -312,22 +287,30 @@
   </nav>
 
   <script>
+    const STORAGE_KEY = "terra_history_v1";
     const homeView = document.getElementById("homeView");
-    const browserView = document.getElementById("browserView");
     const drawerPanel = document.getElementById("drawerPanel");
-    const webFrame = document.getElementById("webFrame");
     const addressForm = document.getElementById("addressForm");
     const addressInput = document.getElementById("addressInput");
-    const currentUrlLabel = document.getElementById("currentUrlLabel");
     const historyList = document.getElementById("historyList");
     const historyCountBadge = document.getElementById("historyCountBadge");
-
     const aiPanel = document.getElementById("aiPanel");
     const aiPromptInput = document.getElementById("aiPromptInput");
     const aiResultBox = document.getElementById("aiResultBox");
 
     let historyStack = [];
-    let currentUrl = "";
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) historyStack = saved;
+    } catch (_) {
+      historyStack = [];
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(historyStack.slice(-50)));
+      } catch (_) {}
+    }
 
     function resolveTargetUrl(rawValue) {
       const text = (rawValue || "").trim();
@@ -346,15 +329,17 @@
     }
 
     function pushHistory(url) {
-      if (!url || url === "about:blank") return;
+      if (!url) return;
       if (historyStack[historyStack.length - 1] !== url) {
         historyStack.push(url);
+        saveHistory();
       }
       historyCountBadge.textContent = String(historyStack.length);
       renderHistory();
     }
 
     function renderHistory() {
+      historyCountBadge.textContent = String(historyStack.length);
       if (!historyStack.length) {
         historyList.innerHTML = '<div class="text-slate-400">История пока пуста</div>';
         return;
@@ -377,22 +362,15 @@
       const url = shouldResolve ? resolveTargetUrl(rawInput) : rawInput;
       if (!url) return;
 
-      currentUrl = url;
       addressInput.value = url;
-      currentUrlLabel.textContent = url;
-
-      homeView.classList.add("hidden");
       drawerPanel.classList.add("hidden");
-      browserView.classList.remove("hidden");
-
-      webFrame.src = url;
       pushHistory(url);
+      window.location.assign(url);
     }
 
     function showHome() {
-      browserView.classList.add("hidden");
       drawerPanel.classList.add("hidden");
-      homeView.classList.remove("hidden");
+      homeView.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     addressForm.addEventListener("submit", (e) => {
@@ -408,27 +386,17 @@
     document.getElementById("backBtn").addEventListener("click", () => {
       if (historyStack.length > 1) {
         historyStack.pop();
+        saveHistory();
         const prevUrl = historyStack[historyStack.length - 1];
-        historyCountBadge.textContent = String(historyStack.length);
         renderHistory();
-        openUrl(prevUrl, false);
+        window.location.assign(prevUrl);
       } else {
-        showHome();
+        window.history.back();
       }
     });
 
     document.getElementById("reloadBtn").addEventListener("click", () => {
-      if (!browserView.classList.contains("hidden") && currentUrl) {
-        webFrame.src = currentUrl;
-      } else {
-        homeView.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    });
-
-    document.getElementById("openExternalBtn").addEventListener("click", () => {
-      if (currentUrl) {
-        window.open(currentUrl, "_blank", "noopener,noreferrer");
-      }
+      window.location.reload();
     });
 
     document.getElementById("homeView").addEventListener("click", (e) => {
@@ -462,8 +430,6 @@
         aiPanel.classList.toggle("hidden");
       }
       if (!aiPanel.classList.contains("hidden")) {
-        homeView.classList.remove("hidden");
-        browserView.classList.add("hidden");
         aiPromptInput.focus();
       }
     }
@@ -480,7 +446,7 @@
       aiResultBox.innerHTML = `
         <div>Запрос: <strong>${q.replace(/</g, "&lt;")}</strong></div>
         <button id="aiOpenSearchBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold">
-          Открыть результаты в Terra
+          Открыть в Terra
         </button>
       `;
       document.getElementById("aiOpenSearchBtn").addEventListener("click", () => {
