@@ -22,7 +22,11 @@ java-version: '17'
 ​- name: Prepare web assets and icon
 run: |
 mkdir -p www assets
+if [ -f index.html ]; then
 cp index.html www/index.html
+elif [ -f terra_browser.html ]; then
+cp terra_browser.html www/index.html
+fi
 IMG_FILE=$(ls *.jpg *.jpeg *.png 2>/dev/null | head -n 1)
 if command -v convert >/dev/null 2>&1 && [ -n "$IMG_FILE" ]; then
 convert "$IMG_FILE" -gravity center -crop 72%x72%+0+0 +repage -resize 1024x1024! assets/icon.png
@@ -32,7 +36,7 @@ fi
 ​- name: Create Capacitor Android project
 run: |
 npm init -y
-node -e "const pkg = require('./package.json'); pkg.name = 'terra-browser'; pkg.version = '1.0.0'; pkg.description = 'Terra iOS Glass Browser'; require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2));"
+node -e 'const fs = require("fs"); const pkg = JSON.parse(fs.readFileSync("./package.json", "utf8")); pkg.name = "terra-browser"; pkg.version = "1.0.0"; pkg.description = "Terra iOS Glass Browser"; fs.writeFileSync("./package.json", JSON.stringify(pkg, null, 2));'
 npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
 npx cap init Terra com.terra.browser --web-dir=www
 npx cap add android
