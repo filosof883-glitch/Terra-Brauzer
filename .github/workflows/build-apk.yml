@@ -20,16 +20,7 @@ with:
 distribution: 'temurin'
 java-version: '17'
 ​- name: Prepare web assets
-run: |
-mkdir -p www
-if [ -f index.html ]; then
-cp index.html www/index.html
-elif [ -f terra_browser.html ]; then
-cp terra_browser.html www/index.html
-else
-echo "index.html not found"
-exit 1
-fi
+run: mkdir -p www && cp index.html www/index.html
 ​- name: Build Android project with Capacitor
 run: |
 npm init -y
