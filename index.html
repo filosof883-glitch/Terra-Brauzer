@@ -292,7 +292,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "terra_history_v2";
+    const STORAGE_KEY = "terra_history_v3";
     const homeView = document.getElementById("homeView");
     const drawerPanel = document.getElementById("drawerPanel");
     const addressForm = document.getElementById("addressForm");
@@ -362,6 +362,13 @@
       });
     }
 
+    function openExternalFallback(url) {
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        window.location.href = url;
+      }
+    }
+
     function openUrl(rawInput, shouldResolve = true) {
       const url = shouldResolve ? resolveTargetUrl(rawInput) : rawInput;
       if (!url) return;
@@ -370,14 +377,35 @@
       drawerPanel.classList.add("hidden");
       pushHistory(url);
 
-      const capBrowser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
-      if (capBrowser && typeof capBrowser.open === "function") {
-        capBrowser.open({ url, toolbarColor: "#09080f" }).catch(() => {
-          window.open(url, "_blank", "noopener,noreferrer");
-        });
-      } else {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
+      let fallbackTriggered = false;
+      const timer = setTimeout(() => {
+        if (!fallbackTriggered) {
+          fallbackTriggered = true;
+          openExternalFallback(url);
+        }
+      }, 350);
+
+      try {
+        const capBrowser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+        if (capBrowser && typeof capBrowser.open === "function") {
+          capBrowser.open({ url, toolbarColor: "#09080f" })
+            .then(() => {
+              clearTimeout(timer);
+            })
+            .catch(() => {
+              clearTimeout(timer);
+              if (!fallbackTriggered) {
+                fallbackTriggered = true;
+                openExternalFallback(url);
+              }
+            });
+          return;
+        }
+      } catch (_) {}
+
+      clearTimeout(timer);
+      fallbackTriggered = true;
+      openExternalFallback(url);
     }
 
     function showHome() {
@@ -477,12 +505,12 @@
       });
     });
 
-    // Поддержка открытия внешних ссылок, если Terra выбрана браузером по умолчанию
     const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (capApp && typeof capApp.addListener === "function") {
       capApp.addListener("appUrlOpen", (data) => {
         if (data && data.url && /^https?:\/\//i.test(data.url)) {
-          openUrl(data.url, false);
+          addressInput.value = data.url;
+          pushHistory(data.url);
         }
       });
     }
