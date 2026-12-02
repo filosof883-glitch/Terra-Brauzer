@@ -176,16 +176,19 @@
       <div id="aiPanel" class="hidden glass-convex rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-rose-300">Terra AI</span>
-          <button id="closeAiBtn" type="button" class="text-xs text-slate-300">Закрыть</button>
+          <div class="flex items-center gap-2">
+            <button id="clearAiBtn" type="button" class="text-xs text-slate-400">Очистить</button>
+            <button id="closeAiBtn" type="button" class="text-xs text-slate-300">Закрыть</button>
+          </div>
         </div>
         <p class="text-xs text-slate-300">
-          Напиши запрос, и Terra откроет поиск по нему.
+          Спроси что угодно, попроси рецепт, идею меню или подсказку по браузеру.
         </p>
         <div class="flex gap-2">
           <input
             id="aiPromptInput"
             type="text"
-            placeholder="Например: terra pizza или рецепты..."
+            placeholder="Напиши сообщение Terra AI..."
             class="flex-1 glass-concave rounded-2xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none"
           />
           <button
@@ -193,10 +196,10 @@
             type="button"
             class="px-3.5 py-2 rounded-2xl bg-rose-600 text-xs font-semibold text-white active:scale-95 transition"
           >
-            Найти
+            Отправить
           </button>
         </div>
-        <div id="aiResultBox" class="hidden glass-concave rounded-2xl p-3 text-xs text-slate-200 space-y-2"></div>
+        <div id="aiResultBox" class="hidden glass-concave rounded-2xl p-3 text-xs text-slate-200 space-y-2.5 max-h-60 overflow-y-auto scroll-hide"></div>
       </div>
     </section>
 
@@ -292,7 +295,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "terra_history_v4";
+    const STORAGE_KEY = "terra_history_v5";
     const homeView = document.getElementById("homeView");
     const drawerPanel = document.getElementById("drawerPanel");
     const addressForm = document.getElementById("addressForm");
@@ -304,11 +307,22 @@
     const aiResultBox = document.getElementById("aiResultBox");
 
     let historyStack = [];
+    let aiMessages = [];
+    let aiBusy = false;
+
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       if (Array.isArray(saved)) historyStack = saved;
     } catch (_) {
       historyStack = [];
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function saveHistory() {
@@ -395,6 +409,93 @@
       homeView.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function buildLocalFallbackReply(prompt) {
+      const lower = prompt.toLowerCase();
+      if (lower.includes("привет") || lower.includes("здравств")) {
+        return "Привет! Я Terra AI внутри браузера Terra. Могу ответить на вопрос, помочь с рецептом или идеей меню, а также открыть поиск по любому запросу.";
+      }
+      if (lower.includes("рецепт") || lower.includes("меню") || lower.includes("приготов")) {
+        return "Напиши, какие продукты есть под рукой или какое блюдо нужно (например, суп, паста, бургер или ужин на 2–3 порции) — предложу понятный рецепт с пропорциями.";
+      }
+      return "Сейчас сеть для нейроответа недоступна или отвечает медленно, но я готов помочь по запросу «" + prompt + "». Можешь уточнить задачу или открыть поиск в браузере ниже.";
+    }
+
+    function renderAiChat(lastQueryForSearch = "") {
+      if (!aiMessages.length && !aiBusy) {
+        aiResultBox.classList.add("hidden");
+        aiResultBox.innerHTML = "";
+        return;
+      }
+
+      aiResultBox.classList.remove("hidden");
+      const itemsHtml = aiMessages.map((msg) => {
+        if (msg.role === "user") {
+          return `<div class="rounded-xl bg-white/10 px-3 py-2 text-white"><strong>Вы:</strong> ${escapeHtml(msg.text)}</div>`;
+        }
+        return `<div class="rounded-xl bg-rose-950/50 border border-rose-500/20 px-3 py-2 text-slate-100 whitespace-pre-line"><strong>Terra AI:</strong> ${escapeHtml(msg.text)}</div>`;
+      }).join("");
+
+      const typingHtml = aiBusy
+        ? `<div class="text-rose-300 text-[11px]">Terra AI печатает ответ...</div>`
+        : "";
+
+      const searchBtnHtml = lastQueryForSearch
+        ? `<button type="button" id="aiOpenSearchBtn" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold active:scale-95 transition">Найти в браузере</button>`
+        : "";
+
+      aiResultBox.innerHTML = `${itemsHtml}${typingHtml}${searchBtnHtml}`;
+      aiResultBox.scrollTop = aiResultBox.scrollHeight;
+
+      const searchBtn = document.getElementById("aiOpenSearchBtn");
+      if (searchBtn && lastQueryForSearch) {
+        searchBtn.addEventListener("click", () => {
+          openUrl("https://duckduckgo.com/?q=" + encodeURIComponent(lastQueryForSearch), false);
+        });
+      }
+    }
+
+    async function askTerraAi(rawPrompt) {
+      const q = (rawPrompt || "").trim();
+      if (!q || aiBusy) return;
+
+      aiPromptInput.value = "";
+      aiMessages.push({ role: "user", text: q });
+      aiBusy = true;
+      renderAiChat(q);
+
+      const recentContext = aiMessages
+        .slice(-6)
+        .map((m) => (m.role === "user" ? "Пользователь: " : "Terra AI: ") + m.text)
+        .join("\n");
+
+      const fullPrompt =
+        "Ты дружелюбный помощник Terra AI внутри мобильного браузера Terra. Отвечай по-русски, кратко, по делу и живо.\n" +
+        recentContext +
+        "\nTerra AI:";
+
+      let replyText = "";
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 9000);
+        const resp = await fetch("https://text.pollinations.ai/" + encodeURIComponent(fullPrompt), {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (resp.ok) {
+          const text = (await resp.text()).trim();
+          if (text) replyText = text;
+        }
+      } catch (_) {}
+
+      if (!replyText) {
+        replyText = buildLocalFallbackReply(q);
+      }
+
+      aiMessages.push({ role: "assistant", text: replyText });
+      aiBusy = false;
+      renderAiChat(q);
+    }
+
     addressForm.addEventListener("submit", (e) => {
       e.preventDefault();
       openUrl(addressInput.value, true);
@@ -470,21 +571,21 @@
     document.getElementById("aiToggleBtn").addEventListener("click", () => toggleAiPanel());
     document.getElementById("openAiCardBtn").addEventListener("click", () => toggleAiPanel(true));
     document.getElementById("closeAiBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
+    document.getElementById("clearAiBtn").addEventListener("click", () => {
+      aiMessages = [];
+      aiBusy = false;
+      renderAiChat("");
+    });
 
     document.getElementById("aiSendBtn").addEventListener("click", () => {
-      const q = aiPromptInput.value.trim();
-      if (!q) return;
-      const searchUrl = "https://duckduckgo.com/?q=" + encodeURIComponent(q);
-      aiResultBox.classList.remove("hidden");
-      aiResultBox.innerHTML = `
-        <div>Запрос: <strong>${q.replace(/</g, "&lt;")}</strong></div>
-        <button id="aiOpenSearchBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold">
-          Открыть в браузере
-        </button>
-      `;
-      document.getElementById("aiOpenSearchBtn").addEventListener("click", () => {
-        openUrl(searchUrl, false);
-      });
+      askTerraAi(aiPromptInput.value);
+    });
+
+    aiPromptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        askTerraAi(aiPromptInput.value);
+      }
     });
 
     const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
