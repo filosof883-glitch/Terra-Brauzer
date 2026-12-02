@@ -35,7 +35,7 @@ jobs:
       - name: Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/browser@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/browser@6 @capacitor/app@6
           npx cap init Terra com.terra.browser --web-dir=www
           npx cap add android
           cat << 'EOF' > capacitor.config.json
