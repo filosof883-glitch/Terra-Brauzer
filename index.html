@@ -177,12 +177,48 @@
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-rose-300">Terra AI</span>
           <div class="flex items-center gap-2">
+            <button id="aiSettingsToggleBtn" type="button" class="text-xs text-rose-300">API</button>
             <button id="clearAiBtn" type="button" class="text-xs text-slate-400">Очистить</button>
             <button id="closeAiBtn" type="button" class="text-xs text-slate-300">Закрыть</button>
           </div>
         </div>
+
+        <!-- Настройки API по ключу -->
+        <div id="aiConfigBox" class="hidden glass-concave rounded-2xl p-2.5 space-y-2 text-xs">
+          <input
+            id="aiEndpointInput"
+            type="text"
+            value="https://openrouter.ai/api/v1/chat/completions"
+            placeholder="API URL (OpenAI-совместимый)"
+            class="w-full rounded-xl bg-black/40 px-2.5 py-1.5 text-white outline-none border border-white/10"
+          />
+          <input
+            id="aiModelInput"
+            type="text"
+            value="openrouter/free"
+            placeholder="Модель (например: openrouter/free)"
+            class="w-full rounded-xl bg-black/40 px-2.5 py-1.5 text-white outline-none border border-white/10"
+          />
+          <div class="flex gap-2">
+            <input
+              id="aiKeyInput"
+              type="password"
+              placeholder="Вставьте API-ключ..."
+              class="flex-1 rounded-xl bg-black/40 px-2.5 py-1.5 text-white outline-none border border-white/10"
+            />
+            <button
+              id="aiSaveKeyBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold active:scale-95 transition"
+            >
+              Сохранить
+            </button>
+          </div>
+          <div id="aiKeyStatus" class="text-[11px] text-slate-400">Ключ не задан — используется резервный режим.</div>
+        </div>
+
         <p class="text-xs text-slate-300">
-          Спроси что угодно, попроси рецепт, идею меню или подсказку по браузеру.
+          Спроси что угодно, попроси рецепт, идею меню или подсказку по сайтам.
         </p>
         <div class="flex gap-2">
           <input
@@ -295,14 +331,22 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "terra_history_v5";
+    const STORAGE_KEY = "terra_history_v6";
+    const AI_CFG_KEY = "terra_ai_cfg_v1";
+
     const homeView = document.getElementById("homeView");
     const drawerPanel = document.getElementById("drawerPanel");
     const addressForm = document.getElementById("addressForm");
     const addressInput = document.getElementById("addressInput");
     const historyList = document.getElementById("historyList");
     const historyCountBadge = document.getElementById("historyCountBadge");
+
     const aiPanel = document.getElementById("aiPanel");
+    const aiConfigBox = document.getElementById("aiConfigBox");
+    const aiEndpointInput = document.getElementById("aiEndpointInput");
+    const aiModelInput = document.getElementById("aiModelInput");
+    const aiKeyInput = document.getElementById("aiKeyInput");
+    const aiKeyStatus = document.getElementById("aiKeyStatus");
     const aiPromptInput = document.getElementById("aiPromptInput");
     const aiResultBox = document.getElementById("aiResultBox");
 
@@ -315,6 +359,32 @@
       if (Array.isArray(saved)) historyStack = saved;
     } catch (_) {
       historyStack = [];
+    }
+
+    function loadAiConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(AI_CFG_KEY) || "{}") || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAiConfig(cfg) {
+      try {
+        localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg));
+      } catch (_) {}
+    }
+
+    function syncAiConfigUI() {
+      const cfg = loadAiConfig();
+      if (cfg.endpoint) aiEndpointInput.value = cfg.endpoint;
+      if (cfg.model) aiModelInput.value = cfg.model;
+      if (cfg.apiKey) {
+        aiKeyInput.value = cfg.apiKey;
+        aiKeyStatus.textContent = "API-ключ сохранён локально.";
+      } else {
+        aiKeyStatus.textContent = "Ключ не задан — используется резервный режим.";
+      }
     }
 
     function escapeHtml(str) {
@@ -415,9 +485,80 @@
         return "Привет! Я Terra AI внутри браузера Terra. Могу ответить на вопрос, помочь с рецептом или идеей меню, а также открыть поиск по любому запросу.";
       }
       if (lower.includes("рецепт") || lower.includes("меню") || lower.includes("приготов")) {
-        return "Напиши, какие продукты есть под рукой или какое блюдо нужно (например, суп, паста, бургер или ужин на 2–3 порции) — предложу понятный рецепт с пропорциями.";
+        return "Напиши, какие продукты есть под рукой или какое блюдо нужно (суп, паста, бургер или ужин) — предложу рецепт и шаги приготовления.";
       }
-      return "Сейчас сеть для нейроответа недоступна или отвечает медленно, но я готов помочь по запросу «" + prompt + "». Можешь уточнить задачу или открыть поиск в браузере ниже.";
+      return "Сейчас нейроответ по сети недоступен или не задан API-ключ в разделе API. Можешь сохранить ключ вверху панели Terra AI или открыть поиск в браузере ниже.";
+    }
+
+    async function fetchKeyedAiReply(history) {
+      const cfg = loadAiConfig();
+      const apiKey = (cfg.apiKey || "").trim();
+      const endpoint = (cfg.endpoint || "https://openrouter.ai/api/v1/chat/completions").trim();
+      const model = (cfg.model || "openrouter/free").trim();
+
+      if (!apiKey) return "";
+
+      const payload = {
+        model,
+        messages: [
+          {
+            role: "system",
+            content: "Ты помощник Terra AI внутри мобильного браузера Terra. Отвечай по-русски, кратко, понятно и по делу."
+          },
+          ...history.slice(-8).map((m) => ({
+            role: m.role === "assistant" ? "assistant" : "user",
+            content: m.text
+          }))
+        ]
+      };
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + apiKey
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!resp.ok) return "";
+        const data = await resp.json();
+        const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        return typeof content === "string" ? content.trim() : "";
+      } catch (_) {
+        clearTimeout(timer);
+        return "";
+      }
+    }
+
+    async function fetchFreeFallbackReply(history) {
+      const recentContext = history
+        .slice(-6)
+        .map((m) => (m.role === "user" ? "Пользователь: " : "Terra AI: ") + m.text)
+        .join("\n");
+
+      const fullPrompt =
+        "Ты дружелюбный помощник Terra AI внутри мобильного браузера Terra. Отвечай по-русски, кратко и по делу.\n" +
+        recentContext +
+        "\nTerra AI:";
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
+      try {
+        const resp = await fetch("https://text.pollinations.ai/" + encodeURIComponent(fullPrompt), {
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!resp.ok) return "";
+        return (await resp.text()).trim();
+      } catch (_) {
+        clearTimeout(timer);
+        return "";
+      }
     }
 
     function renderAiChat(lastQueryForSearch = "") {
@@ -463,30 +604,10 @@
       aiBusy = true;
       renderAiChat(q);
 
-      const recentContext = aiMessages
-        .slice(-6)
-        .map((m) => (m.role === "user" ? "Пользователь: " : "Terra AI: ") + m.text)
-        .join("\n");
-
-      const fullPrompt =
-        "Ты дружелюбный помощник Terra AI внутри мобильного браузера Terra. Отвечай по-русски, кратко, по делу и живо.\n" +
-        recentContext +
-        "\nTerra AI:";
-
-      let replyText = "";
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 9000);
-        const resp = await fetch("https://text.pollinations.ai/" + encodeURIComponent(fullPrompt), {
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        if (resp.ok) {
-          const text = (await resp.text()).trim();
-          if (text) replyText = text;
-        }
-      } catch (_) {}
-
+      let replyText = await fetchKeyedAiReply(aiMessages);
+      if (!replyText) {
+        replyText = await fetchFreeFallbackReply(aiMessages);
+      }
       if (!replyText) {
         replyText = buildLocalFallbackReply(q);
       }
@@ -564,6 +685,7 @@
         aiPanel.classList.toggle("hidden");
       }
       if (!aiPanel.classList.contains("hidden")) {
+        syncAiConfigUI();
         aiPromptInput.focus();
       }
     }
@@ -571,6 +693,20 @@
     document.getElementById("aiToggleBtn").addEventListener("click", () => toggleAiPanel());
     document.getElementById("openAiCardBtn").addEventListener("click", () => toggleAiPanel(true));
     document.getElementById("closeAiBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
+    document.getElementById("aiSettingsToggleBtn").addEventListener("click", () => {
+      aiConfigBox.classList.toggle("hidden");
+      syncAiConfigUI();
+    });
+
+    document.getElementById("aiSaveKeyBtn").addEventListener("click", () => {
+      saveAiConfig({
+        endpoint: aiEndpointInput.value.trim() || "https://openrouter.ai/api/v1/chat/completions",
+        model: aiModelInput.value.trim() || "openrouter/free",
+        apiKey: aiKeyInput.value.trim()
+      });
+      syncAiConfigUI();
+    });
+
     document.getElementById("clearAiBtn").addEventListener("click", () => {
       aiMessages = [];
       aiBusy = false;
@@ -599,6 +735,7 @@
     }
 
     renderHistory();
+    syncAiConfigUI();
   </script>
 </body>
 </html>
