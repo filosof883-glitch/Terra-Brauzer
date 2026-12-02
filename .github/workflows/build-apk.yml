@@ -35,7 +35,7 @@ jobs:
       - name: Capacitor
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/browser@6
           npx cap init Terra com.terra.browser --web-dir=www
           npx cap add android
           cat << 'EOF' > capacitor.config.json
@@ -70,7 +70,7 @@ jobs:
               s = s.replace('</activity>', browser_filter + '    </activity>', 1)
           open(p, 'w', encoding='utf-8').write(s)
           "
-          npx cap copy android
+          npx cap sync android
 
       - name: Set App Icon
         run: |
