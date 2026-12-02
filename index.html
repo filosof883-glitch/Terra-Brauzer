@@ -117,7 +117,7 @@
           ПРОСТРАНСТВО<br />ПОИСКА И AI
         </h1>
         <p class="text-sm text-slate-300 mb-4">
-          Введите адрес сайта или запрос — переход откроется напрямую в браузере.
+          Введите адрес сайта или поисковый запрос внизу — страница откроется без ограничений.
         </p>
 
         <div class="flex flex-wrap gap-2">
@@ -163,11 +163,11 @@
           </button>
           <button
             type="button"
-            data-quick="https://github.com"
+            data-quick="https://www.google.com"
             class="quick-open glass-concave rounded-2xl p-3.5 text-left active:scale-95 transition"
           >
-            <div class="text-xs font-semibold text-white">GitHub</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Репозитории и APK</div>
+            <div class="text-xs font-semibold text-white">Google</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Поиск в сети</div>
           </button>
         </div>
       </div>
@@ -185,7 +185,7 @@
           <input
             id="aiPromptInput"
             type="text"
-            placeholder="Например: рецепты с курицей или погода..."
+            placeholder="Например: terra pizza или рецепты..."
             class="flex-1 glass-concave rounded-2xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none"
           />
           <button
@@ -204,9 +204,14 @@
     <aside id="drawerPanel" class="hidden absolute inset-1 z-30 glass-convex rounded-3xl p-4 flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-white/10">
         <span class="text-sm font-bold text-white">История переходов</span>
-        <button id="closeDrawerBtn" type="button" class="px-3 py-1 rounded-xl glass-concave text-xs text-slate-200">
-          Закрыть
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="clearHistoryBtn" type="button" class="px-2.5 py-1 rounded-xl glass-concave text-xs text-rose-300">
+            Очистить
+          </button>
+          <button id="closeDrawerBtn" type="button" class="px-3 py-1 rounded-xl glass-concave text-xs text-slate-200">
+            Закрыть
+          </button>
+        </div>
       </div>
       <div id="historyList" class="flex-1 overflow-y-auto scroll-hide py-3 space-y-2 text-xs"></div>
     </aside>
@@ -271,7 +276,7 @@
       id="reloadBtn"
       type="button"
       class="w-12 h-12 rounded-full bg-rose-600 shadow-lg shadow-rose-900/50 flex items-center justify-center text-white active:scale-95 transition"
-      aria-label="Обновить"
+      aria-label="Повторить последний"
     >
       <span class="w-3.5 h-3.5 rounded-full bg-white"></span>
     </button>
@@ -287,7 +292,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "terra_history_v1";
+    const STORAGE_KEY = "terra_history_v2";
     const homeView = document.getElementById("homeView");
     const drawerPanel = document.getElementById("drawerPanel");
     const addressForm = document.getElementById("addressForm");
@@ -334,7 +339,6 @@
         historyStack.push(url);
         saveHistory();
       }
-      historyCountBadge.textContent = String(historyStack.length);
       renderHistory();
     }
 
@@ -365,7 +369,15 @@
       addressInput.value = url;
       drawerPanel.classList.add("hidden");
       pushHistory(url);
-      window.location.assign(url);
+
+      const capBrowser = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+      if (capBrowser && typeof capBrowser.open === "function") {
+        capBrowser.open({ url, toolbarColor: "#09080f" }).catch(() => {
+          window.open(url, "_blank", "noopener,noreferrer");
+        });
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
     }
 
     function showHome() {
@@ -389,14 +401,19 @@
         saveHistory();
         const prevUrl = historyStack[historyStack.length - 1];
         renderHistory();
-        window.location.assign(prevUrl);
+        openUrl(prevUrl, false);
       } else {
-        window.history.back();
+        showHome();
       }
     });
 
     document.getElementById("reloadBtn").addEventListener("click", () => {
-      window.location.reload();
+      const lastUrl = historyStack[historyStack.length - 1];
+      if (lastUrl) {
+        openUrl(lastUrl, false);
+      } else {
+        showHome();
+      }
     });
 
     document.getElementById("homeView").addEventListener("click", (e) => {
@@ -423,6 +440,12 @@
       drawerPanel.classList.add("hidden");
     });
 
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      historyStack = [];
+      saveHistory();
+      renderHistory();
+    });
+
     function toggleAiPanel(forceOpen) {
       if (typeof forceOpen === "boolean") {
         aiPanel.classList.toggle("hidden", !forceOpen);
@@ -446,13 +469,23 @@
       aiResultBox.innerHTML = `
         <div>Запрос: <strong>${q.replace(/</g, "&lt;")}</strong></div>
         <button id="aiOpenSearchBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold">
-          Открыть в Terra
+          Открыть в браузере
         </button>
       `;
       document.getElementById("aiOpenSearchBtn").addEventListener("click", () => {
         openUrl(searchUrl, false);
       });
     });
+
+    // Поддержка открытия внешних ссылок, если Terra выбрана браузером по умолчанию
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (capApp && typeof capApp.addListener === "function") {
+      capApp.addListener("appUrlOpen", (data) => {
+        if (data && data.url && /^https?:\/\//i.test(data.url)) {
+          openUrl(data.url, false);
+        }
+      });
+    }
 
     renderHistory();
   </script>
