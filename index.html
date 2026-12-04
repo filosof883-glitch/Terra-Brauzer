@@ -24,7 +24,7 @@
       background:
         radial-gradient(circle at 84% 8%, rgba(225, 29, 72, 0.25), transparent 42%),
         radial-gradient(circle at 16% 20%, rgba(56, 189, 248, 0.16), transparent 46%),
-        radial-gradient(circle at 50% 82%, rgba(16, 185, 129, 0.15), transparent 52%),
+        radial-gradient(circle at 50% 76%, rgba(16, 185, 129, 0.14), transparent 52%),
         var(--bg-dark);
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -112,7 +112,7 @@
 </head>
 <body class="flex flex-col h-full select-none relative">
 
-  <!-- Задний фон: ёлка, игрушки, сугробы, подарки, Дед Мороз и падающий снег -->
+  <!-- Задний фон: пушистая ёлка, снеговик, гирлянды, игрушки, подарки, сугробы, Дед Мороз и снег -->
   <canvas
     id="holidaySceneCanvas"
     class="fixed inset-0 w-full h-full pointer-events-none z-0"
@@ -386,7 +386,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "terra_history_v8";
+    const STORAGE_KEY = "terra_history_v10";
     const AI_CFG_KEY = "terra_ai_cfg_v1";
 
     const homeView = document.getElementById("homeView");
@@ -789,7 +789,7 @@
       });
     }
 
-    // Новогодняя сцена на заднем фоне: ёлка, игрушки, подарки, сугробы, Дед Мороз и снег
+    // Новогодняя сцена: пушистая ёлка, снеговик в шарфе, гирлянды, игрушки, подарки, сугробы, Дед Мороз и снег
     (function initHolidayScene() {
       const canvas = document.getElementById("holidaySceneCanvas");
       if (!canvas) return;
@@ -800,21 +800,23 @@
       let t = 0;
 
       const flakes = [];
-      const flakeCount = 48;
+      const flakeCount = 52;
+
+      const bulbColors = ["#fb7185", "#facc15", "#38bdf8", "#34d399", "#f472b6", "#fde047"];
 
       const ornaments = [
-        { rx: -0.18, ry: 0.24, r: 5.5, color: "#fb7185", phase: 0.2 },
-        { rx: 0.22, ry: 0.29, r: 5.2, color: "#facc15", phase: 1.4 },
-        { rx: -0.32, ry: 0.44, r: 6.2, color: "#38bdf8", phase: 2.3 },
-        { rx: 0.06, ry: 0.48, r: 5.8, color: "#f43f5e", phase: 3.1 },
-        { rx: 0.36, ry: 0.52, r: 6.0, color: "#fde047", phase: 4.0 },
-        { rx: -0.46, ry: 0.68, r: 6.8, color: "#fbbf24", phase: 0.9 },
-        { rx: -0.12, ry: 0.72, r: 6.5, color: "#60a5fa", phase: 2.7 },
-        { rx: 0.24, ry: 0.75, r: 6.8, color: "#fb7185", phase: 4.8 },
-        { rx: 0.50, ry: 0.79, r: 6.4, color: "#34d399", phase: 1.9 },
-        { rx: -0.56, ry: 0.88, r: 7.0, color: "#f43f5e", phase: 3.6 },
-        { rx: -0.16, ry: 0.91, r: 6.6, color: "#fde047", phase: 5.1 },
-        { rx: 0.34, ry: 0.90, r: 7.0, color: "#38bdf8", phase: 0.6 }
+        { rx: -0.17, ry: 0.22, r: 5.2, color: "#fb7185", phase: 0.2 },
+        { rx: 0.19, ry: 0.26, r: 4.9, color: "#facc15", phase: 1.4 },
+        { rx: -0.29, ry: 0.42, r: 5.8, color: "#38bdf8", phase: 2.3 },
+        { rx: 0.04, ry: 0.45, r: 5.4, color: "#f43f5e", phase: 3.1 },
+        { rx: 0.31, ry: 0.49, r: 5.6, color: "#fde047", phase: 4.0 },
+        { rx: -0.42, ry: 0.65, r: 6.2, color: "#fbbf24", phase: 0.9 },
+        { rx: -0.11, ry: 0.69, r: 5.9, color: "#60a5fa", phase: 2.7 },
+        { rx: 0.21, ry: 0.72, r: 6.2, color: "#fb7185", phase: 4.8 },
+        { rx: 0.44, ry: 0.75, r: 5.8, color: "#34d399", phase: 1.9 },
+        { rx: -0.49, ry: 0.86, r: 6.4, color: "#f43f5e", phase: 3.6 },
+        { rx: -0.14, ry: 0.88, r: 6.0, color: "#fde047", phase: 5.1 },
+        { rx: 0.30, ry: 0.87, r: 6.3, color: "#38bdf8", phase: 0.6 }
       ];
 
       function resize() {
@@ -830,11 +832,11 @@
         return {
           x: Math.random() * width,
           y: randomY ? Math.random() * height : -10,
-          r: 1.1 + Math.random() * 2.3,
+          r: 1.1 + Math.random() * 2.2,
           vy: 0.55 + Math.random() * 1.15,
           vx: (Math.random() - 0.5) * 0.45,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.28 + Math.random() * 0.55
+          alpha: 0.28 + Math.random() * 0.52
         };
       }
 
@@ -857,8 +859,8 @@
           rot += step;
         }
         ctx.closePath();
-        ctx.shadowColor = "rgba(253, 224, 71, 0.9)";
-        ctx.shadowBlur = 16 + glow * 10;
+        ctx.shadowColor = "rgba(253, 224, 71, 0.95)";
+        ctx.shadowBlur = 18 + glow * 10;
         ctx.fillStyle = "#fde047";
         ctx.fill();
         ctx.restore();
@@ -872,96 +874,258 @@
         ctx.fill();
 
         ctx.fillStyle = ribbonColor;
-        ctx.fillRect(x - 2.5, y - h, 5, h);
-        ctx.fillRect(x - w / 2, y - h * 0.56, w, 4.5);
+        ctx.fillRect(x - 2.2, y - h, 4.4, h);
+        ctx.fillRect(x - w / 2, y - h * 0.56, w, 4);
 
         ctx.beginPath();
-        ctx.ellipse(x - 4.5, y - h - 2.5, 4.5, 2.6, -0.35, 0, Math.PI * 2);
-        ctx.ellipse(x + 4.5, y - h - 2.5, 4.5, 2.6, 0.35, 0, Math.PI * 2);
+        ctx.ellipse(x - 4, y - h - 2.2, 4, 2.3, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(x + 4, y - h - 2.2, 4, 2.3, 0.35, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
+      function drawSnowman(x, y, scale, time) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        const sway = Math.sin(time * 1.9) * 1.6;
+
+        // Тень на снегу
+        ctx.fillStyle = "rgba(2, 6, 23, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 16, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Нижний ком
+        const ballGrad = ctx.createRadialGradient(-4, -12, 2, 0, -10, 14);
+        ballGrad.addColorStop(0, "#ffffff");
+        ballGrad.addColorStop(1, "#bae6fd");
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath();
+        ctx.arc(0, -10, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Средний ком
+        ctx.beginPath();
+        ctx.arc(sway * 0.4, -27, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Голова
+        ctx.beginPath();
+        ctx.arc(sway * 0.8, -40.5, 7.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Руки-веточки
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-9 + sway * 0.4, -28);
+        ctx.lineTo(-18, -34 + sway);
+        ctx.moveTo(9 + sway * 0.4, -28);
+        ctx.lineTo(18, -33 - sway);
+        ctx.stroke();
+
+        // Шарф
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.roundRect(-8.5 + sway * 0.6, -34.5, 17, 4.5, 2.2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(3.5 + sway * 0.6, -31.5, 4.2, 9, 2);
+        ctx.fill();
+
+        // Глазки и морковка-нос
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(-2.2 + sway * 0.8, -41.8, 1.2, 0, Math.PI * 2);
+        ctx.arc(3.2 + sway * 0.8, -41.8, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.moveTo(0.5 + sway * 0.8, -39.8);
+        ctx.lineTo(7.5 + sway * 0.8, -38.3);
+        ctx.lineTo(0.5 + sway * 0.8, -36.8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Пуговки
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(sway * 0.4, -25.5, 1.3, 0, Math.PI * 2);
+        ctx.arc(sway * 0.4, -21.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Шапка-ведёрко
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath();
+        ctx.roundRect(-6.5 + sway * 0.8, -53.5, 13, 7.5, 2);
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(-8.5 + sway * 0.8, -47, 17, 2.5);
+
+        ctx.restore();
+      }
+
+      function drawGarlandStrand(points, bulbCount, time, phaseOffset) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.38)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.stroke();
+
+        for (let i = 0; i <= bulbCount; i++) {
+          const u = i / bulbCount;
+          const segIndex = Math.min(Math.floor(u * (points.length - 1)), points.length - 2);
+          const localT = u * (points.length - 1) - segIndex;
+          const p0 = points[segIndex];
+          const p1 = points[segIndex + 1];
+          const bx = p0.x + (p1.x - p0.x) * localT;
+          const by = p0.y + (p1.y - p0.y) * localT + Math.sin(u * Math.PI) * 5;
+
+          const col = bulbColors[(i + phaseOffset) % bulbColors.length];
+          const blink = 0.45 + 0.55 * Math.sin(time * 3.4 + i * 0.85 + phaseOffset);
+
+          ctx.beginPath();
+          ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 11 * blink;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBoughLayer(cx, topY, botY, halfW, time, seedOffset) {
+        const rows = 5;
+        for (let r = 0; r < rows; r++) {
+          const frac = r / (rows - 1);
+          const y = topY + (botY - topY) * (0.28 + frac * 0.72);
+          const rowHalfW = halfW * (0.25 + frac * 0.78);
+          const twigs = Math.max(5, Math.round(6 + frac * 8));
+
+          for (let i = -twigs; i <= twigs; i++) {
+            const nx = i / twigs;
+            const bx = cx + nx * rowHalfW;
+            const sway = Math.sin(time * 1.6 + i * 0.7 + seedOffset) * 1.8;
+            const branchLen = (11 + (1 - Math.abs(nx) * 0.4) * 10) * (0.72 + frac * 0.35);
+            const angle = Math.PI * 0.5 + nx * 0.72;
+            const tipX = bx + Math.cos(angle) * branchLen * 0.55 + sway;
+            const tipY = y + Math.sin(angle) * branchLen * 0.65;
+
+            const shade = (i + r) % 3 === 0 ? "#16a34a" : ((i + r) % 2 === 0 ? "#15803d" : "#14532d");
+            ctx.strokeStyle = shade;
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(cx + nx * rowHalfW * 0.22, y - 4);
+            ctx.quadraticCurveTo(bx, y + 2, tipX, tipY);
+            ctx.stroke();
+
+            if (Math.abs(nx) > 0.45 && (i + r) % 2 === 0) {
+              ctx.strokeStyle = "rgba(224, 242, 254, 0.35)";
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(tipX - 2, tipY - 1);
+              ctx.lineTo(tipX + 2, tipY + 1);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
       function drawTree(treeX, treeBaseY, treeW, treeH, time) {
-        // Мягкое сияние за ёлкой
-        const aura = ctx.createRadialGradient(treeX, treeBaseY - treeH * 0.52, 10, treeX, treeBaseY - treeH * 0.52, treeW * 0.95);
-        aura.addColorStop(0, "rgba(16, 185, 129, 0.24)");
+        const aura = ctx.createRadialGradient(treeX, treeBaseY - treeH * 0.52, 12, treeX, treeBaseY - treeH * 0.52, treeW * 0.98);
+        aura.addColorStop(0, "rgba(16, 185, 129, 0.25)");
         aura.addColorStop(0.55, "rgba(250, 204, 21, 0.08)");
         aura.addColorStop(1, "rgba(6, 8, 17, 0)");
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(treeX, treeBaseY - treeH * 0.52, treeW * 0.95, 0, Math.PI * 2);
+        ctx.arc(treeX, treeBaseY - treeH * 0.52, treeW * 0.98, 0, Math.PI * 2);
         ctx.fill();
 
-        // Ствол
         ctx.fillStyle = "#451a03";
-        ctx.fillRect(treeX - treeW * 0.06, treeBaseY - treeH * 0.1, treeW * 0.12, treeH * 0.11);
-
-        // Ярусы хвои
-        const tiers = [
-          { topY: treeBaseY - treeH, botY: treeBaseY - treeH * 0.58, halfW: treeW * 0.24, c1: "#15803d", c2: "#064e3b" },
-          { topY: treeBaseY - treeH * 0.72, botY: treeBaseY - treeH * 0.32, halfW: treeW * 0.38, c1: "#166534", c2: "#052e16" },
-          { topY: treeBaseY - treeH * 0.46, botY: treeBaseY - treeH * 0.07, halfW: treeW * 0.50, c1: "#14532d", c2: "#022c22" }
-        ];
-
-        tiers.forEach((tier) => {
-          const grad = ctx.createLinearGradient(treeX - tier.halfW, tier.topY, treeX + tier.halfW, tier.botY);
-          grad.addColorStop(0, tier.c1);
-          grad.addColorStop(1, tier.c2);
-          ctx.fillStyle = grad;
-
-          ctx.beginPath();
-          ctx.moveTo(treeX, tier.topY);
-          ctx.lineTo(treeX + tier.halfW, tier.botY);
-          ctx.quadraticCurveTo(treeX, tier.botY + 10, treeX - tier.halfW, tier.botY);
-          ctx.closePath();
-          ctx.fill();
-
-          // Лёгкий иней по краям ветвей
-          ctx.strokeStyle = "rgba(224, 242, 254, 0.38)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(treeX - tier.halfW * 0.92, tier.botY - 1);
-          ctx.quadraticCurveTo(treeX, tier.botY + 8, treeX + tier.halfW * 0.92, tier.botY - 1);
-          ctx.stroke();
-        });
-
-        // Гирлянда
-        ctx.save();
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
-        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(treeX - treeW * 0.16, treeBaseY - treeH * 0.68);
-        ctx.quadraticCurveTo(treeX + treeW * 0.04, treeBaseY - treeH * 0.58, treeX + treeW * 0.24, treeBaseY - treeH * 0.54);
-        ctx.moveTo(treeX - treeW * 0.31, treeBaseY - treeH * 0.42);
-        ctx.quadraticCurveTo(treeX, treeBaseY - treeH * 0.28, treeX + treeW * 0.36, treeBaseY - treeH * 0.26);
-        ctx.stroke();
-        ctx.restore();
+        ctx.roundRect(treeX - treeW * 0.055, treeBaseY - treeH * 0.11, treeW * 0.11, treeH * 0.12, 3);
+        ctx.fill();
 
-        // Новогодние игрушки
+        const baseCone = ctx.createLinearGradient(treeX, treeBaseY - treeH, treeX, treeBaseY - treeH * 0.08);
+        baseCone.addColorStop(0, "#14532d");
+        baseCone.addColorStop(1, "#052e16");
+        ctx.fillStyle = baseCone;
+        ctx.beginPath();
+        ctx.moveTo(treeX, treeBaseY - treeH);
+        ctx.lineTo(treeX + treeW * 0.46, treeBaseY - treeH * 0.09);
+        ctx.lineTo(treeX - treeW * 0.46, treeBaseY - treeH * 0.09);
+        ctx.closePath();
+        ctx.fill();
+
+        drawBoughLayer(treeX, treeBaseY - treeH, treeBaseY - treeH * 0.56, treeW * 0.25, time, 0.4);
+        drawBoughLayer(treeX, treeBaseY - treeH * 0.72, treeBaseY - treeH * 0.31, treeW * 0.39, time, 1.7);
+        drawBoughLayer(treeX, treeBaseY - treeH * 0.47, treeBaseY - treeH * 0.08, treeW * 0.50, time, 3.1);
+
+        drawGarlandStrand(
+          [
+            { x: treeX - treeW * 0.14, y: treeBaseY - treeH * 0.67 },
+            { x: treeX, y: treeBaseY - treeH * 0.61 },
+            { x: treeX + treeW * 0.16, y: treeBaseY - treeH * 0.63 }
+          ],
+          7,
+          time,
+          0
+        );
+        drawGarlandStrand(
+          [
+            { x: treeX - treeW * 0.25, y: treeBaseY - treeH * 0.43 },
+            { x: treeX, y: treeBaseY - treeH * 0.35 },
+            { x: treeX + treeW * 0.27, y: treeBaseY - treeH * 0.38 }
+          ],
+          9,
+          time,
+          2
+        );
+        drawGarlandStrand(
+          [
+            { x: treeX - treeW * 0.36, y: treeBaseY - treeH * 0.21 },
+            { x: treeX, y: treeBaseY - treeH * 0.13 },
+            { x: treeX + treeW * 0.38, y: treeBaseY - treeH * 0.16 }
+          ],
+          11,
+          time,
+          4
+        );
+
         ornaments.forEach((o) => {
-          const ox = treeX + o.rx * (treeW * 0.72);
+          const ox = treeX + o.rx * (treeW * 0.76);
           const oy = treeBaseY - treeH + o.ry * (treeH * 0.88);
           const twinkle = 0.65 + 0.35 * Math.sin(time * 2.8 + o.phase);
 
           ctx.save();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(ox - 1.5, oy - o.r - 2.2, 3, 2.5);
+
           ctx.beginPath();
           ctx.arc(ox, oy, o.r, 0, Math.PI * 2);
           ctx.fillStyle = o.color;
           ctx.shadowColor = o.color;
-          ctx.shadowBlur = 10 * twinkle;
+          ctx.shadowBlur = 11 * twinkle;
           ctx.fill();
 
           ctx.beginPath();
           ctx.arc(ox - o.r * 0.32, oy - o.r * 0.32, o.r * 0.28, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.fillStyle = "rgba(255,255,255,0.78)";
           ctx.fill();
           ctx.restore();
         });
 
-        // Звезда на макушке
         const starGlow = 0.5 + 0.5 * Math.sin(time * 3.2);
-        drawStar(treeX, treeBaseY - treeH - 6, 5, 13, 5.5, starGlow);
+        drawStar(treeX, treeBaseY - treeH - 5, 5, 12.5, 5.2, starGlow);
       }
 
       function drawSanta(x, y, scale, facing, walkCycle) {
@@ -969,111 +1133,95 @@
         ctx.translate(x, y);
         ctx.scale(scale * facing, scale);
 
-        const legSwing = Math.sin(walkCycle) * 5.5;
-        const bob = Math.abs(Math.cos(walkCycle)) * 2.2;
+        const legSwing = Math.sin(walkCycle) * 5;
+        const bob = Math.abs(Math.cos(walkCycle)) * 2;
 
-        // Тень на снегу
-        ctx.fillStyle = "rgba(2, 6, 23, 0.42)";
+        ctx.fillStyle = "rgba(2, 6, 23, 0.45)";
         ctx.beginPath();
-        ctx.ellipse(0, 2, 16, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 2, 15, 4.2, 0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.translate(0, -bob);
 
-        // Валенки / сапоги
         ctx.fillStyle = "#1e293b";
         ctx.beginPath();
-        ctx.roundRect(-8 + legSwing, -10, 8, 10, 3);
-        ctx.roundRect(1 - legSwing, -10, 8, 10, 3);
+        ctx.roundRect(-7.5 + legSwing, -9.5, 7.5, 9.5, 2.8);
+        ctx.roundRect(1 - legSwing, -9.5, 7.5, 9.5, 2.8);
         ctx.fill();
 
-        // Шуба
         ctx.fillStyle = "#dc2626";
         ctx.beginPath();
-        ctx.moveTo(-14, -10);
-        ctx.lineTo(-10, -34);
-        ctx.lineTo(10, -34);
-        ctx.lineTo(14, -10);
+        ctx.moveTo(-13, -9.5);
+        ctx.lineTo(-9.5, -32);
+        ctx.lineTo(9.5, -32);
+        ctx.lineTo(13, -9.5);
         ctx.closePath();
         ctx.fill();
 
-        // Белая опушка и пояс
         ctx.fillStyle = "#f8fafc";
-        ctx.fillRect(-14, -13, 28, 4);
-        ctx.fillRect(-2, -33, 4, 21);
+        ctx.fillRect(-13, -12.5, 26, 3.8);
+        ctx.fillRect(-1.8, -31, 3.6, 19.5);
 
         ctx.fillStyle = "#0f172a";
-        ctx.fillRect(-12, -23, 24, 3.5);
+        ctx.fillRect(-11, -21.5, 22, 3.2);
         ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(-3, -23.5, 6, 4.5);
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(-2.8, -22, 5.6, 4.2);
 
-        // Мешок с подарками за спиной
         ctx.fillStyle = "#b91c1c";
         ctx.beginPath();
-        ctx.ellipse(-13, -27, 8, 10, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(-12, -25.5, 7.5, 9.5, -0.25, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-11, -35);
-        ctx.lineTo(-7, -33);
-        ctx.stroke();
 
-        // Рука с посохом
         ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 4.6;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(7, -30);
-        ctx.lineTo(14, -22 + legSwing * 0.35);
+        ctx.moveTo(6.5, -28.5);
+        ctx.lineTo(13, -21 + legSwing * 0.3);
         ctx.stroke();
 
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
-        ctx.arc(14, -22 + legSwing * 0.35, 3, 0, Math.PI * 2);
+        ctx.arc(13, -21 + legSwing * 0.3, 2.8, 0, Math.PI * 2);
         ctx.fill();
 
-        // Посох
         ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
-        ctx.moveTo(15, -38);
-        ctx.lineTo(15, 0);
+        ctx.moveTo(14, -36);
+        ctx.lineTo(14, 0);
         ctx.stroke();
 
-        // Голова и борода
         ctx.fillStyle = "#fed7aa";
         ctx.beginPath();
-        ctx.arc(1, -40, 6.5, 0, Math.PI * 2);
+        ctx.arc(1, -38, 6, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(2, -36, 7.2, 0, Math.PI);
+        ctx.arc(2, -34.5, 6.8, 0, Math.PI);
         ctx.fill();
 
-        // Глаз и румянец
         ctx.fillStyle = "#0f172a";
         ctx.beginPath();
-        ctx.arc(4, -41, 1.1, 0, Math.PI * 2);
+        ctx.arc(3.8, -39, 1, 0, Math.PI * 2);
         ctx.fill();
 
-        // Колпак
         ctx.fillStyle = "#dc2626";
         ctx.beginPath();
-        ctx.moveTo(-6, -44);
-        ctx.lineTo(7, -44);
-        ctx.lineTo(-3, -55);
+        ctx.moveTo(-5.5, -42);
+        ctx.lineTo(6.5, -42);
+        ctx.lineTo(-2.5, -52);
         ctx.closePath();
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.roundRect(-7, -46, 15, 3.5, 2);
+        ctx.roundRect(-6.5, -43.8, 14, 3.2, 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(-4, -55, 2.7, 0, Math.PI * 2);
+        ctx.arc(-3.5, -52, 2.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -1083,56 +1231,75 @@
         t += 0.016;
         ctx.clearRect(0, 0, width, height);
 
-        const groundY = height - 86;
+        const groundY = Math.max(250, height - 122);
         const treeX = width * 0.5;
-        const treeBaseY = groundY + 4;
-        const treeH = Math.min(height * 0.44, 300);
-        const treeW = Math.min(width * 0.64, 235);
+        const treeBaseY = groundY;
+        const treeH = Math.min(height * 0.38, 255);
+        const treeW = Math.min(width * 0.62, 220);
 
-        // Дальний и ближний сугробы
-        const snowGrad = ctx.createLinearGradient(0, groundY - 26, 0, height);
-        snowGrad.addColorStop(0, "rgba(224, 242, 254, 0.24)");
+        const snowGrad = ctx.createLinearGradient(0, groundY - 24, 0, height);
+        snowGrad.addColorStop(0, "rgba(224, 242, 254, 0.25)");
         snowGrad.addColorStop(0.45, "rgba(186, 230, 253, 0.16)");
-        snowGrad.addColorStop(1, "rgba(7, 9, 18, 0.92)");
+        snowGrad.addColorStop(1, "rgba(6, 8, 17, 0.94)");
 
         ctx.fillStyle = snowGrad;
         ctx.beginPath();
-        ctx.moveTo(0, groundY + 8);
-        ctx.quadraticCurveTo(width * 0.28, groundY - 20, width * 0.56, groundY + 4);
-        ctx.quadraticCurveTo(width * 0.82, groundY - 14, width, groundY + 6);
+        ctx.moveTo(0, groundY + 6);
+        ctx.quadraticCurveTo(width * 0.28, groundY - 18, width * 0.56, groundY + 4);
+        ctx.quadraticCurveTo(width * 0.82, groundY - 12, width, groundY + 6);
         ctx.lineTo(width, height);
         ctx.lineTo(0, height);
         ctx.closePath();
         ctx.fill();
 
-        // Орбита Деда Мороза вокруг ёлки
+        drawGarlandStrand(
+          [
+            { x: -10, y: 66 },
+            { x: width * 0.16, y: 92 },
+            { x: width * 0.32, y: 74 }
+          ],
+          6,
+          t,
+          1
+        );
+        drawGarlandStrand(
+          [
+            { x: width * 0.68, y: 74 },
+            { x: width * 0.84, y: 92 },
+            { x: width + 10, y: 66 }
+          ],
+          6,
+          t,
+          3
+        );
+
         const orbitAngle = t * 0.72;
-        const orbitRx = treeW * 0.62;
-        const orbitRy = 13;
+        const orbitRx = treeW * 0.64;
+        const orbitRy = 10;
         const santaX = treeX + Math.cos(orbitAngle) * orbitRx;
-        const santaY = treeBaseY + 6 + Math.sin(orbitAngle) * orbitRy;
-        const santaDepth = Math.sin(orbitAngle); // < 0 позади ёлки, >= 0 перед ёлкой
+        const santaY = treeBaseY + 12 + Math.sin(orbitAngle) * orbitRy;
+        const santaDepth = Math.sin(orbitAngle);
         const santaFacing = -Math.sin(orbitAngle) >= 0 ? 1 : -1;
-        const santaScale = 0.86 + (santaDepth + 1) * 0.11;
+        const santaScale = 0.84 + (santaDepth + 1) * 0.1;
 
         if (santaDepth < 0) {
           drawSanta(santaX, santaY, santaScale, santaFacing, t * 6.5);
         }
 
-        // Ёлка с игрушками
         drawTree(treeX, treeBaseY, treeW, treeH, t);
 
-        // Подарки под ёлкой
-        drawGift(treeX - treeW * 0.28, treeBaseY + 5, 24, 18, "#e11d48", "#fde047");
-        drawGift(treeX - treeW * 0.14, treeBaseY + 8, 18, 14, "#0284c7", "#ffffff");
-        drawGift(treeX + treeW * 0.22, treeBaseY + 6, 26, 19, "#059669", "#fb7185");
-        drawGift(treeX + treeW * 0.35, treeBaseY + 8, 17, 13, "#d97706", "#fef08a");
+        // Снеговик у сугроба слева от подарков
+        drawSnowman(treeX - treeW * 0.52, treeBaseY + 8, 0.92, t);
+
+        drawGift(treeX - treeW * 0.25, treeBaseY + 5, 22, 16, "#e11d48", "#fde047");
+        drawGift(treeX - treeW * 0.12, treeBaseY + 8, 17, 13, "#0284c7", "#ffffff");
+        drawGift(treeX + treeW * 0.20, treeBaseY + 6, 24, 17, "#059669", "#fb7185");
+        drawGift(treeX + treeW * 0.33, treeBaseY + 8, 16, 12, "#d97706", "#fef08a");
 
         if (santaDepth >= 0) {
           drawSanta(santaX, santaY, santaScale, santaFacing, t * 6.5);
         }
 
-        // Падающий снег поверх сцены
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
           f.phase += 0.02;
