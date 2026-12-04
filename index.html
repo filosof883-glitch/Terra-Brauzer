@@ -156,22 +156,22 @@
   <main class="relative flex-1 min-h-0 px-3 pb-2 z-20">
 
     <!-- Главный экран Terra -->
-    <section id="homeView" class="h-full overflow-y-auto scroll-hide px-1 pb-4 space-y-4">
-      <div class="liquid-glass rounded-3xl p-5">
-        <div class="relative z-10 flex items-center justify-between gap-2 mb-3">
+    <section id="homeView" class="h-full overflow-y-auto scroll-hide px-1 pb-4 space-y-3">
+      <div id="heroCard" class="liquid-glass rounded-3xl p-4">
+        <div class="relative z-10 flex items-center justify-between gap-2 mb-2.5">
           <span class="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wider uppercase bg-sky-300/15 text-sky-200 border border-sky-200/30">
             ❄ TERRA LIQUID WINTER
           </span>
-          <div class="glass-concave rounded-2xl px-3 py-1.5 text-right">
+          <div class="glass-concave rounded-2xl px-3 py-1 text-right">
             <div class="text-sm font-semibold text-white">-6°</div>
             <div class="text-[11px] text-sky-200/80">Зимний режим</div>
           </div>
         </div>
 
-        <h1 class="relative z-10 text-2xl font-extrabold leading-tight tracking-tight text-white mb-2">
+        <h1 class="relative z-10 text-xl font-extrabold leading-tight tracking-tight text-white mb-1.5">
           ПРОСТРАНСТВО<br />ПОИСКА И AI
         </h1>
-        <p class="relative z-10 text-sm text-slate-200/90 mb-4">
+        <p class="relative z-10 text-xs text-slate-200/90 mb-3">
           Введите адрес сайта или поисковый запрос внизу — переход откроется в браузере.
         </p>
 
@@ -179,29 +179,29 @@
           <button
             type="button"
             data-quick="https://wikipedia.org"
-            class="quick-open px-4 py-2 rounded-2xl liquid-glass text-xs font-semibold text-white active:scale-95 transition"
+            class="quick-open px-3.5 py-1.5 rounded-2xl liquid-glass text-xs font-semibold text-white active:scale-95 transition"
           >
             <span class="relative z-10">Wikipedia</span>
           </button>
           <button
             type="button"
             data-quick="https://www.youtube.com"
-            class="quick-open px-4 py-2 rounded-2xl liquid-glass text-xs font-semibold text-white active:scale-95 transition"
+            class="quick-open px-3.5 py-1.5 rounded-2xl liquid-glass text-xs font-semibold text-white active:scale-95 transition"
           >
             <span class="relative z-10">YouTube</span>
           </button>
           <button
             type="button"
             data-quick="https://duckduckgo.com"
-            class="quick-open px-4 py-2 rounded-2xl liquid-glass text-xs font-semibold text-white active:scale-95 transition"
+            class="quick-open px-3.5 py-1.5 rounded-2xl liquid-glass text-xs font-semibold text-white active:scale-95 transition"
           >
             <span class="relative z-10">DuckDuckGo</span>
           </button>
         </div>
       </div>
 
-      <div>
-        <div class="flex items-center justify-between px-1 mb-2">
+      <div id="quickAccessBlock">
+        <div class="flex items-center justify-between px-1 mb-1.5">
           <h2 class="text-sm font-semibold text-slate-200">Быстрый доступ</h2>
           <button id="openAiCardBtn" type="button" class="text-xs text-rose-300 font-medium">
             Terra AI &gt;
@@ -211,7 +211,7 @@
           <button
             type="button"
             data-quick="https://duckduckgo.com"
-            class="quick-open glass-concave rounded-2xl p-3.5 text-left active:scale-95 transition"
+            class="quick-open glass-concave rounded-2xl p-3 text-left active:scale-95 transition"
           >
             <div class="text-xs font-semibold text-white">DuckDuckGo</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Быстрый поиск</div>
@@ -219,7 +219,7 @@
           <button
             type="button"
             data-quick="https://www.google.com"
-            class="quick-open glass-concave rounded-2xl p-3.5 text-left active:scale-95 transition"
+            class="quick-open glass-concave rounded-2xl p-3 text-left active:scale-95 transition"
           >
             <div class="text-xs font-semibold text-white">Google</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Поиск в сети</div>
@@ -312,7 +312,7 @@
   </main>
 
   <!-- Строка адреса / поиска -->
-  <div class="px-4 pb-2 shrink-0 z-20">
+  <div id="addressBarWrap" class="px-4 pb-2 shrink-0 z-20">
     <form id="addressForm" class="liquid-glass rounded-full px-3 py-2 flex items-center gap-2">
       <button
         id="backBtn"
@@ -386,13 +386,15 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "terra_history_v10";
+    const STORAGE_KEY = "terra_history_v11";
     const AI_CFG_KEY = "terra_ai_cfg_v1";
 
     const homeView = document.getElementById("homeView");
     const drawerPanel = document.getElementById("drawerPanel");
     const addressForm = document.getElementById("addressForm");
     const addressInput = document.getElementById("addressInput");
+    const addressBarWrap = document.getElementById("addressBarWrap");
+    const quickAccessBlock = document.getElementById("quickAccessBlock");
     const historyList = document.getElementById("historyList");
     const historyCountBadge = document.getElementById("historyCountBadge");
 
@@ -789,7 +791,7 @@
       });
     }
 
-    // Новогодняя сцена: пушистая ёлка, снеговик в шарфе, гирлянды, игрушки, подарки, сугробы, Дед Мороз и снег
+    // Новогодняя сцена: вся ёлка, снеговик, подарки и Дед Мороз строго выше поисковой строки
     (function initHolidayScene() {
       const canvas = document.getElementById("holidaySceneCanvas");
       if (!canvas) return;
@@ -805,18 +807,18 @@
       const bulbColors = ["#fb7185", "#facc15", "#38bdf8", "#34d399", "#f472b6", "#fde047"];
 
       const ornaments = [
-        { rx: -0.17, ry: 0.22, r: 5.2, color: "#fb7185", phase: 0.2 },
-        { rx: 0.19, ry: 0.26, r: 4.9, color: "#facc15", phase: 1.4 },
-        { rx: -0.29, ry: 0.42, r: 5.8, color: "#38bdf8", phase: 2.3 },
-        { rx: 0.04, ry: 0.45, r: 5.4, color: "#f43f5e", phase: 3.1 },
-        { rx: 0.31, ry: 0.49, r: 5.6, color: "#fde047", phase: 4.0 },
-        { rx: -0.42, ry: 0.65, r: 6.2, color: "#fbbf24", phase: 0.9 },
-        { rx: -0.11, ry: 0.69, r: 5.9, color: "#60a5fa", phase: 2.7 },
-        { rx: 0.21, ry: 0.72, r: 6.2, color: "#fb7185", phase: 4.8 },
-        { rx: 0.44, ry: 0.75, r: 5.8, color: "#34d399", phase: 1.9 },
-        { rx: -0.49, ry: 0.86, r: 6.4, color: "#f43f5e", phase: 3.6 },
-        { rx: -0.14, ry: 0.88, r: 6.0, color: "#fde047", phase: 5.1 },
-        { rx: 0.30, ry: 0.87, r: 6.3, color: "#38bdf8", phase: 0.6 }
+        { rx: -0.17, ry: 0.22, r: 5.0, color: "#fb7185", phase: 0.2 },
+        { rx: 0.19, ry: 0.26, r: 4.7, color: "#facc15", phase: 1.4 },
+        { rx: -0.29, ry: 0.42, r: 5.5, color: "#38bdf8", phase: 2.3 },
+        { rx: 0.04, ry: 0.45, r: 5.2, color: "#f43f5e", phase: 3.1 },
+        { rx: 0.31, ry: 0.49, r: 5.4, color: "#fde047", phase: 4.0 },
+        { rx: -0.42, ry: 0.65, r: 5.8, color: "#fbbf24", phase: 0.9 },
+        { rx: -0.11, ry: 0.69, r: 5.6, color: "#60a5fa", phase: 2.7 },
+        { rx: 0.21, ry: 0.72, r: 5.8, color: "#fb7185", phase: 4.8 },
+        { rx: 0.44, ry: 0.75, r: 5.5, color: "#34d399", phase: 1.9 },
+        { rx: -0.49, ry: 0.86, r: 6.0, color: "#f43f5e", phase: 3.6 },
+        { rx: -0.14, ry: 0.88, r: 5.7, color: "#fde047", phase: 5.1 },
+        { rx: 0.30, ry: 0.87, r: 5.9, color: "#38bdf8", phase: 0.6 }
       ];
 
       function resize() {
@@ -891,13 +893,11 @@
 
         const sway = Math.sin(time * 1.9) * 1.6;
 
-        // Тень на снегу
         ctx.fillStyle = "rgba(2, 6, 23, 0.42)";
         ctx.beginPath();
         ctx.ellipse(0, 2, 16, 4.2, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Нижний ком
         const ballGrad = ctx.createRadialGradient(-4, -12, 2, 0, -10, 14);
         ballGrad.addColorStop(0, "#ffffff");
         ballGrad.addColorStop(1, "#bae6fd");
@@ -906,17 +906,14 @@
         ctx.arc(0, -10, 12.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Средний ком
         ctx.beginPath();
         ctx.arc(sway * 0.4, -27, 9.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Голова
         ctx.beginPath();
         ctx.arc(sway * 0.8, -40.5, 7.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // Руки-веточки
         ctx.strokeStyle = "#78350f";
         ctx.lineWidth = 2;
         ctx.lineCap = "round";
@@ -927,7 +924,6 @@
         ctx.lineTo(18, -33 - sway);
         ctx.stroke();
 
-        // Шарф
         ctx.fillStyle = "#e11d48";
         ctx.beginPath();
         ctx.roundRect(-8.5 + sway * 0.6, -34.5, 17, 4.5, 2.2);
@@ -936,7 +932,6 @@
         ctx.roundRect(3.5 + sway * 0.6, -31.5, 4.2, 9, 2);
         ctx.fill();
 
-        // Глазки и морковка-нос
         ctx.fillStyle = "#0f172a";
         ctx.beginPath();
         ctx.arc(-2.2 + sway * 0.8, -41.8, 1.2, 0, Math.PI * 2);
@@ -951,14 +946,12 @@
         ctx.closePath();
         ctx.fill();
 
-        // Пуговки
         ctx.fillStyle = "#1e293b";
         ctx.beginPath();
         ctx.arc(sway * 0.4, -25.5, 1.3, 0, Math.PI * 2);
         ctx.arc(sway * 0.4, -21.5, 1.3, 0, Math.PI * 2);
         ctx.fill();
 
-        // Шапка-ведёрко
         ctx.fillStyle = "#0284c7";
         ctx.beginPath();
         ctx.roundRect(-6.5 + sway * 0.8, -53.5, 13, 7.5, 2);
@@ -993,7 +986,7 @@
           const blink = 0.45 + 0.55 * Math.sin(time * 3.4 + i * 0.85 + phaseOffset);
 
           ctx.beginPath();
-          ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+          ctx.arc(bx, by, 3.1, 0, Math.PI * 2);
           ctx.fillStyle = col;
           ctx.shadowColor = col;
           ctx.shadowBlur = 11 * blink;
@@ -1125,7 +1118,7 @@
         });
 
         const starGlow = 0.5 + 0.5 * Math.sin(time * 3.2);
-        drawStar(treeX, treeBaseY - treeH - 5, 5, 12.5, 5.2, starGlow);
+        drawStar(treeX, treeBaseY - treeH - 5, 5, 12, 5.0, starGlow);
       }
 
       function drawSanta(x, y, scale, facing, walkCycle) {
@@ -1231,32 +1224,42 @@
         t += 0.016;
         ctx.clearRect(0, 0, width, height);
 
-        const groundY = Math.max(250, height - 122);
+        // Привязываем линию сугроба строго выше поисковой строки
+        const barRect = addressBarWrap ? addressBarWrap.getBoundingClientRect() : null;
+        const quickRect = quickAccessBlock ? quickAccessBlock.getBoundingClientRect() : null;
+        const barTop = barRect && barRect.top > 0 ? barRect.top : height - 132;
+        const topLimit = quickRect && quickRect.bottom > 0 ? quickRect.bottom + 24 : 330;
+
+        // Оставляем 22px над строкой поиска, чтобы Дед Мороз, снеговик и подарки не перекрывались
+        const groundY = Math.max(topLimit + 140, barTop - 22);
+        const availableH = Math.max(150, groundY - topLimit);
         const treeX = width * 0.5;
         const treeBaseY = groundY;
-        const treeH = Math.min(height * 0.38, 255);
-        const treeW = Math.min(width * 0.62, 220);
+        const treeH = Math.min(availableH * 0.92, 225);
+        const treeW = Math.min(width * 0.58, treeH * 0.88);
 
-        const snowGrad = ctx.createLinearGradient(0, groundY - 24, 0, height);
-        snowGrad.addColorStop(0, "rgba(224, 242, 254, 0.25)");
-        snowGrad.addColorStop(0.45, "rgba(186, 230, 253, 0.16)");
-        snowGrad.addColorStop(1, "rgba(6, 8, 17, 0.94)");
+        // Сугробы под ёлкой и за поисковой строкой
+        const snowGrad = ctx.createLinearGradient(0, groundY - 22, 0, height);
+        snowGrad.addColorStop(0, "rgba(224, 242, 254, 0.28)");
+        snowGrad.addColorStop(0.35, "rgba(186, 230, 253, 0.18)");
+        snowGrad.addColorStop(1, "rgba(6, 8, 17, 0.95)");
 
         ctx.fillStyle = snowGrad;
         ctx.beginPath();
-        ctx.moveTo(0, groundY + 6);
-        ctx.quadraticCurveTo(width * 0.28, groundY - 18, width * 0.56, groundY + 4);
-        ctx.quadraticCurveTo(width * 0.82, groundY - 12, width, groundY + 6);
+        ctx.moveTo(0, groundY + 4);
+        ctx.quadraticCurveTo(width * 0.28, groundY - 16, width * 0.56, groundY + 3);
+        ctx.quadraticCurveTo(width * 0.82, groundY - 11, width, groundY + 4);
         ctx.lineTo(width, height);
         ctx.lineTo(0, height);
         ctx.closePath();
         ctx.fill();
 
+        // Верхние угловые гирлянды
         drawGarlandStrand(
           [
-            { x: -10, y: 66 },
-            { x: width * 0.16, y: 92 },
-            { x: width * 0.32, y: 74 }
+            { x: -10, y: 64 },
+            { x: width * 0.16, y: 88 },
+            { x: width * 0.32, y: 72 }
           ],
           6,
           t,
@@ -1264,42 +1267,46 @@
         );
         drawGarlandStrand(
           [
-            { x: width * 0.68, y: 74 },
-            { x: width * 0.84, y: 92 },
-            { x: width + 10, y: 66 }
+            { x: width * 0.68, y: 72 },
+            { x: width * 0.84, y: 88 },
+            { x: width + 10, y: 64 }
           ],
           6,
           t,
           3
         );
 
+        // Орбита Деда Мороза вокруг ёлки (нижняя точка strictly <= barTop - 8)
         const orbitAngle = t * 0.72;
         const orbitRx = treeW * 0.64;
-        const orbitRy = 10;
+        const orbitRy = 8;
         const santaX = treeX + Math.cos(orbitAngle) * orbitRx;
-        const santaY = treeBaseY + 12 + Math.sin(orbitAngle) * orbitRy;
+        const santaY = treeBaseY + 4 + Math.sin(orbitAngle) * orbitRy;
         const santaDepth = Math.sin(orbitAngle);
         const santaFacing = -Math.sin(orbitAngle) >= 0 ? 1 : -1;
-        const santaScale = 0.84 + (santaDepth + 1) * 0.1;
+        const santaScale = 0.82 + (santaDepth + 1) * 0.09;
 
         if (santaDepth < 0) {
           drawSanta(santaX, santaY, santaScale, santaFacing, t * 6.5);
         }
 
+        // Пушистая ёлка с гирляндами и игрушками
         drawTree(treeX, treeBaseY, treeW, treeH, t);
 
-        // Снеговик у сугроба слева от подарков
-        drawSnowman(treeX - treeW * 0.52, treeBaseY + 8, 0.92, t);
+        // Снеговик в шарфе слева у сугроба
+        drawSnowman(treeX - treeW * 0.52, treeBaseY + 3, 0.88, t);
 
-        drawGift(treeX - treeW * 0.25, treeBaseY + 5, 22, 16, "#e11d48", "#fde047");
-        drawGift(treeX - treeW * 0.12, treeBaseY + 8, 17, 13, "#0284c7", "#ffffff");
-        drawGift(treeX + treeW * 0.20, treeBaseY + 6, 24, 17, "#059669", "#fb7185");
-        drawGift(treeX + treeW * 0.33, treeBaseY + 8, 16, 12, "#d97706", "#fef08a");
+        // Подарки у подножия ёлки
+        drawGift(treeX - treeW * 0.25, treeBaseY + 2, 20, 15, "#e11d48", "#fde047");
+        drawGift(treeX - treeW * 0.12, treeBaseY + 4, 16, 12, "#0284c7", "#ffffff");
+        drawGift(treeX + treeW * 0.20, treeBaseY + 3, 22, 16, "#059669", "#fb7185");
+        drawGift(treeX + treeW * 0.33, treeBaseY + 4, 15, 11, "#d97706", "#fef08a");
 
         if (santaDepth >= 0) {
           drawSanta(santaX, santaY, santaScale, santaFacing, t * 6.5);
         }
 
+        // Падающий снег
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
           f.phase += 0.02;
